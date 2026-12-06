@@ -56,6 +56,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Infaq & Riwayat Infaq Jamaah (AD 3, AD 19)
     Route::post('/infaq', [InfaqController::class, 'store']);
+    Route::post('/infaq/{id}/konfirmasi', [InfaqController::class, 'konfirmasi']);
     Route::get('/infaq/riwayat', [InfaqController::class, 'riwayat']);
     Route::get('/infaq/riwayat/{id}', [InfaqController::class, 'detail']);
 

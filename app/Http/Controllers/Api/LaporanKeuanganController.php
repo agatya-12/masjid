@@ -136,7 +136,23 @@ class LaporanKeuanganController extends BaseApiController
             ->orderByDesc('periode_selesai')
             ->paginate($request->integer('per_page', 12));
 
-        return $this->successResponse($laporan, 'Daftar transparansi laporan keuangan berhasil diambil.');
+        $alokasiPengeluaran = TransaksiKeuangan::query()
+            ->join('kategori_keuangan', 'transaksi_keuangan.kategori_id', '=', 'kategori_keuangan.id')
+            ->where('kategori_keuangan.jenis', 'pengeluaran')
+            ->selectRaw('kategori_keuangan.nama_kategori, SUM(transaksi_keuangan.jumlah) as total')
+            ->groupBy('kategori_keuangan.id', 'kategori_keuangan.nama_kategori')
+            ->orderByDesc('total')
+            ->get()
+            ->map(fn ($row) => [
+                'nama_kategori' => $row->nama_kategori,
+                'total' => (float) $row->total,
+            ])
+            ->values();
+
+        $payload = $laporan->toArray();
+        $payload['alokasi_pengeluaran'] = $alokasiPengeluaran;
+
+        return $this->successResponse($payload, 'Daftar transparansi laporan keuangan berhasil diambil.');
     }
 
     /**

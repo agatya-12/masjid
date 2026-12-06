@@ -40,7 +40,11 @@ class AuthController extends BaseApiController
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        ActivityLogger::log($user->id, 'Registrasi akun jamaah', 'users', $user->id);
+        try {
+            ActivityLogger::log($user->id, 'Registrasi akun jamaah', 'users', $user->id);
+        } catch (\Throwable) {
+            // Jangan gagalkan registrasi jika pencatatan log aktivitas bermasalah
+        }
 
         return $this->successResponse([
             'user' => $user,
@@ -67,7 +71,11 @@ class AuthController extends BaseApiController
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        ActivityLogger::log($user->id, 'Login ke sistem', 'users', $user->id);
+        try {
+            ActivityLogger::log($user->id, 'Login ke sistem', 'users', $user->id);
+        } catch (\Throwable) {
+            // Jangan gagalkan login jika pencatatan log aktivitas bermasalah
+        }
 
         return $this->successResponse([
             'user' => $user,

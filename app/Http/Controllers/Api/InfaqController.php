@@ -17,10 +17,9 @@ class InfaqController extends BaseApiController
 {
 
     /**
-     * AD 3: Jamaah mengajukan infaq online — langsung dicatat sebagai berhasil
-     * dan otomatis membuat transaksi pemasukan (tidak membutuhkan payment gateway eksternal).
+     * AD 3: Jamaah mengajukan infaq online — status awal pending & mengembalikan instruksi pembayaran (QRIS / VA / E-Wallet).
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, PaymentGatewayService $paymentGateway): JsonResponse
     {
         $validated = $request->validate([
             'jumlah'            => ['required', 'numeric', 'min:1000'],
@@ -29,17 +28,53 @@ class InfaqController extends BaseApiController
 
         $kodePembayaran = 'INF-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(6));
 
-        $infaq = DB::transaction(function () use ($validated, $kodePembayaran, $request) {
-            $infaq = Infaq::create([
-                'user_id'           => $request->user()->id,
-                'jumlah'            => $validated['jumlah'],
-                'metode_pembayaran' => $validated['metode_pembayaran'],
-                'kode_pembayaran'   => $kodePembayaran,
-                'status'            => 'pending',
-                'tanggal_infaq'     => now(),
-            ]);
+        $infaq = Infaq::create([
+            'user_id'           => $request->user()->id,
+            'jumlah'            => $validated['jumlah'],
+            'metode_pembayaran' => $validated['metode_pembayaran'],
+            'kode_pembayaran'   => $kodePembayaran,
+            'status'            => 'pending',
+            'tanggal_infaq'     => now(),
+        ]);
 
-            // Langsung konfirmasi sebagai berhasil dan buat transaksi pemasukan
+        $instruksi = $paymentGateway->createPaymentInstruction($infaq);
+
+        ActivityLogger::log(
+            $request->user()->id,
+            'Mengajukan infaq online (menunggu pembayaran)',
+            'infaq',
+            $infaq->id,
+            "Nominal: {$infaq->jumlah}, Kode: {$infaq->kode_pembayaran}"
+        );
+
+        return $this->successResponse([
+            'infaq'                => $infaq,
+            'instruksi_pembayaran' => $instruksi,
+        ], 'Instruksi pembayaran infaq berhasil dibuat. Silakan selesaikan pembayaran.', 201);
+    }
+
+    /**
+     * Konfirmasi pembayaran infaq oleh jamaah setelah menyelesaikan QRIS / Transfer / E-Wallet.
+     */
+    public function konfirmasi(Request $request, int $id): JsonResponse
+    {
+        $result = DB::transaction(function () use ($request, $id) {
+            $infaq = Infaq::where('user_id', $request->user()->id)
+                ->lockForUpdate()
+                ->find($id);
+
+            if (! $infaq) {
+                return ['status' => 'not_found'];
+            }
+
+            if ($infaq->status === 'berhasil') {
+                return ['status' => 'already_paid', 'infaq' => $infaq];
+            }
+
+            if (in_array($infaq->status, ['gagal', 'kedaluwarsa'], true)) {
+                return ['status' => 'invalid_state', 'infaq' => $infaq];
+            }
+
             $kategori = KategoriKeuangan::firstOrCreate(
                 ['nama_kategori' => 'Infaq Digital & Transfer'],
                 [
@@ -62,20 +97,28 @@ class InfaqController extends BaseApiController
                 'transaksi_id' => $transaksi->id,
             ]);
 
-            return $infaq->fresh();
+            ActivityLogger::log(
+                $request->user()->id,
+                'Berhasil mengonfirmasi pembayaran infaq online',
+                'infaq',
+                $infaq->id,
+                "Nominal: {$infaq->jumlah}, Kode: {$infaq->kode_pembayaran}"
+            );
+
+            return ['status' => 'confirmed', 'infaq' => $infaq->fresh()];
         });
 
-        ActivityLogger::log(
-            $request->user()->id,
-            'Berhasil melakukan infaq online',
-            'infaq',
-            $infaq->id,
-            "Nominal: {$infaq->jumlah}, Kode: {$infaq->kode_pembayaran}"
-        );
+        if ($result['status'] === 'not_found') {
+            return $this->errorResponse('Data infaq tidak ditemukan.', 404);
+        }
+
+        if ($result['status'] === 'invalid_state') {
+            return $this->errorResponse('Pembayaran infaq ini sudah gagal atau kedaluwarsa.', 422);
+        }
 
         return $this->successResponse([
-            'infaq' => $infaq,
-        ], 'Alhamdulillah, infaq Anda berhasil dicatat. Jazakumullah khairan!', 201);
+            'infaq' => $result['infaq'],
+        ], 'Alhamdulillah, pembayaran infaq Anda berhasil dikonfirmasi.');
     }
 
     /**

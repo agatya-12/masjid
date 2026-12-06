@@ -94,12 +94,13 @@ class SimMasjidApiTest extends TestCase
             ]);
 
         $create->assertCreated()
-            ->assertJsonPath('data.infaq.status', 'berhasil');
+            ->assertJsonPath('data.infaq.status', 'pending')
+            ->assertJsonPath('data.instruksi_pembayaran.instruksi.tipe', 'QRIS');
 
         $kode = $create->json('data.infaq.kode_pembayaran');
         $infaqId = $create->json('data.infaq.id');
 
-        $this->assertDatabaseCount('transaksi_keuangan', 1);
+        $this->assertDatabaseCount('transaksi_keuangan', 0);
 
         $gateway = app(PaymentGatewayService::class);
         $sig = $gateway->generateSignature($kode, 'berhasil');
@@ -109,6 +110,16 @@ class SimMasjidApiTest extends TestCase
             'kode_pembayaran' => $kode,
             'status' => 'berhasil',
         ], ['X-Callback-Signature' => 'invalid-sig'])->assertStatus(400);
+
+        $this->assertDatabaseCount('transaksi_keuangan', 0);
+
+        // Callback valid mengubah status menjadi berhasil dan membuat transaksi keuangan
+        $this->postJson('/api/infaq/callback', [
+            'kode_pembayaran' => $kode,
+            'status' => 'berhasil',
+        ], ['X-Callback-Signature' => $sig])->assertOk();
+
+        $this->assertDatabaseCount('transaksi_keuangan', 1);
 
         // Callback kedua (idempotent) tidak membuat transaksi ganda
         $this->postJson('/api/infaq/callback', [
@@ -122,7 +133,8 @@ class SimMasjidApiTest extends TestCase
         $this->actingAs($this->jamaah)
             ->getJson("/api/infaq/riwayat/{$infaqId}")
             ->assertOk()
-            ->assertJsonPath('data.kode_pembayaran', $kode);
+            ->assertJsonPath('data.kode_pembayaran', $kode)
+            ->assertJsonPath('data.status', 'berhasil');
     }
 
     public function test_keuangan_laporan_dan_transparansi_publik(): void
