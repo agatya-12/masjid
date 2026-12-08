@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\Kegiatan;
+use App\Models\PendaftaranKegiatan;
 use App\Services\ActivityLogger;
 use App\Services\FileStorageService;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +18,7 @@ class KegiatanController extends BaseApiController
     public function publicIndex(Request $request): JsonResponse
     {
         $kegiatan = Kegiatan::where('status', 'publikasi')
+            ->withCount(['pendaftaran' => fn ($q) => $q->where('status', 'terdaftar')])
             ->orderBy('tanggal_mulai')
             ->paginate($request->integer('per_page', 15));
 
@@ -28,7 +30,9 @@ class KegiatanController extends BaseApiController
      */
     public function publicShow(int $id): JsonResponse
     {
-        $kegiatan = Kegiatan::where('status', 'publikasi')->find($id);
+        $kegiatan = Kegiatan::where('status', 'publikasi')
+            ->withCount(['pendaftaran' => fn ($q) => $q->where('status', 'terdaftar')])
+            ->find($id);
 
         if (! $kegiatan) {
             return $this->errorResponse('Kegiatan tidak ditemukan atau belum dipublikasikan.', 404);
@@ -42,7 +46,9 @@ class KegiatanController extends BaseApiController
      */
     public function adminIndex(Request $request): JsonResponse
     {
-        $query = Kegiatan::with('user:id,name')->orderByDesc('tanggal_mulai');
+        $query = Kegiatan::with('user:id,name')
+            ->withCount(['pendaftaran' => fn ($q) => $q->where('status', 'terdaftar')])
+            ->orderByDesc('tanggal_mulai');
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status')->toString());
@@ -149,5 +155,95 @@ class KegiatanController extends BaseApiController
         ActivityLogger::log($request->user()->id, 'Menghapus kegiatan', 'kegiatan', $id);
 
         return $this->successResponse(null, 'Kegiatan berhasil dihapus.');
+    }
+
+    /**
+     * Jamaah/Publik mendaftar pada kegiatan berstatus publikasi.
+     */
+    public function daftar(Request $request, int $id): JsonResponse
+    {
+        $kegiatan = Kegiatan::where('status', 'publikasi')->find($id);
+        if (! $kegiatan) {
+            return $this->errorResponse('Kegiatan tidak ditemukan atau pendaftaran ditutup.', 404);
+        }
+
+        $validated = $request->validate([
+            'nama_peserta' => ['required', 'string', 'max:255'],
+            'no_telepon' => ['required', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $authUser = auth('sanctum')->user();
+
+        $sudahTerdaftar = PendaftaranKegiatan::where('kegiatan_id', $kegiatan->id)
+            ->where('status', 'terdaftar')
+            ->where(function ($q) use ($authUser, $validated) {
+                if ($authUser) {
+                    $q->where('user_id', $authUser->id)
+                        ->orWhere('no_telepon', $validated['no_telepon']);
+                } else {
+                    $q->where('no_telepon', $validated['no_telepon']);
+                }
+            })
+            ->exists();
+
+        if ($sudahTerdaftar) {
+            return $this->errorResponse('Nomor telepon atau akun ini sudah terdaftar pada kegiatan tersebut.', 422);
+        }
+
+        $pendaftaran = PendaftaranKegiatan::create([
+            'kegiatan_id' => $kegiatan->id,
+            'user_id' => $authUser?->id,
+            'nama_peserta' => $validated['nama_peserta'],
+            'no_telepon' => $validated['no_telepon'],
+            'email' => $validated['email'] ?? $authUser?->email,
+            'catatan' => $validated['catatan'] ?? null,
+            'status' => 'terdaftar',
+        ]);
+
+        if ($authUser) {
+            ActivityLogger::log($authUser->id, 'Mendaftar kegiatan: '.$kegiatan->nama_kegiatan, 'pendaftaran_kegiatan', $pendaftaran->id);
+        }
+
+        return $this->successResponse($pendaftaran, 'Pendaftaran kegiatan berhasil dikirim!', 201);
+    }
+
+    /**
+     * Admin melihat daftar peserta yang mendaftar pada suatu kegiatan.
+     */
+    public function pendaftarIndex(int $id): JsonResponse
+    {
+        $kegiatan = Kegiatan::find($id);
+        if (! $kegiatan) {
+            return $this->errorResponse('Kegiatan tidak ditemukan.', 404);
+        }
+
+        $pendaftar = PendaftaranKegiatan::with('user:id,name,email')
+            ->where('kegiatan_id', $kegiatan->id)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return $this->successResponse([
+            'kegiatan' => $kegiatan,
+            'pendaftar' => $pendaftar,
+        ], 'Daftar peserta kegiatan berhasil diambil.');
+    }
+
+    /**
+     * Admin menghapus data pendaftaran peserta kegiatan.
+     */
+    public function pendaftarDestroy(Request $request, int $id): JsonResponse
+    {
+        $pendaftaran = PendaftaranKegiatan::find($id);
+        if (! $pendaftaran) {
+            return $this->errorResponse('Data pendaftaran tidak ditemukan.', 404);
+        }
+
+        $pendaftaran->delete();
+
+        ActivityLogger::log($request->user()->id, 'Menghapus peserta kegiatan', 'pendaftaran_kegiatan', $id);
+
+        return $this->successResponse(null, 'Data peserta berhasil dihapus.');
     }
 }

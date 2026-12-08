@@ -1,58 +1,46 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# IMPACT Masjid — Sistem Informasi Manajemen Masjid
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web manajemen masjid berbasis **Laravel**, **Blade**, dan **Tailwind CSS** dengan antarmuka untuk **Jamaah** (`/portal`), **Pengurus/Admin** (`/admin`), serta halaman awal (`/`) dan autentikasi (`/login`, `/register`).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Panduan Struktur Folder (Untuk Presentasi)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 1. Backend (`app/` & `routes/`)
+- **`routes/web.php`** — Route halaman tampilan (`landing`, `portal`, `auth`, `admin`, serta serving file `/storage/{path}`).
+- **`routes/api.php`** — Endpoint REST API publik, jamaah (`auth:sanctum`), dan admin (`role:admin`).
+- **`app/Http/Controllers/Api/`** — Controller per modul fitur:
+  - `AuthController.php` — Registrasi, login, logout, dan profil pengguna.
+  - `JadwalSalatController.php` — Jadwal waktu salat & jadwal petugas ibadah.
+  - `KegiatanController.php` — Manajemen & publikasi kegiatan masjid.
+  - `PengumumanController.php` — Pengumuman resmi masjid.
+  - `KeuanganController.php` — Kategori & pencatatan transaksi kas.
+  - `LaporanKeuanganController.php` — Snapshot laporan keuangan & transparansi publik.
+  - `InfaqController.php` — Pengajuan infaq 2-tahap (QRIS/VA/E-Wallet), konfirmasi, callback gateway, dan monitoring admin.
+  - `InventarisController.php` & `PeminjamanController.php` — Aset barang & pengajuan peminjaman.
+  - `PenggunaController.php`, `DashboardController.php`, `LogAktivitasController.php`.
+- **`app/Models/`** — Model Eloquent (`User`, `Infaq`, `Kegiatan`, `Pengumuman`, `Inventaris`, `Peminjaman`, `DetailPeminjaman`, `KategoriKeuangan`, `TransaksiKeuangan`, `PublikasiLaporanKeuangan`, `Petugas`, `JadwalPetugas`, `PengaturanMasjid`, `LogAktivitas`, `UploadedFile`).
+- **`app/Services/`** — Layanan terpisah:
+  - `PrayerTimeService.php` — Integrasi Aladhan Prayer Time API.
+  - `PaymentGatewayService.php` — Generator instruksi pembayaran (QRIS, VA, E-Wallet) & verifikasi callback.
+  - `FileStorageService.php` & `ActivityLogger.php`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 2. Frontend (`resources/views/`)
+- **`resources/views/layouts/app.blade.php`** — Layout utama, konfigurasi tema Tailwind `masjid.*`, motif `.pattern-islami`, `.glass`, animasi, dan helper JS global (`apiFetch`, `formatRupiah`, `showToast`).
+- **`resources/views/landing.blade.php`** — Halaman depan (Landing Page).
+- **`resources/views/auth/login.blade.php`** — Halaman Masuk & Daftar (Jamaah / Pengurus).
+- **`resources/views/portal/`** — Portal Jamaah (modular):
+  - `index.blade.php` — Kerangka utama & script Portal Jamaah.
+  - `partials/` — `navbar.blade.php`, `footer.blade.php`, `modal-detail.blade.php`.
+  - `sections/` — `beranda.blade.php`, `kegiatan.blade.php`, `pengumuman.blade.php`, `laporan-keuangan.blade.php`, `berinfaq.blade.php`, `pinjam-inventaris.blade.php`, `profil.blade.php`.
+- **`resources/views/admin/`** — Dashboard Pengurus (modular):
+  - `index.blade.php` — Kerangka utama & script Dashboard Admin.
+  - `partials/` — `sidebar.blade.php`, `modals.blade.php`.
+  - `sections/` — `dashboard.blade.php`, `keuangan.blade.php`, `infaq.blade.php`, `kegiatan.blade.php`, `inventaris.blade.php`, `peminjaman.blade.php`, `jadwal.blade.php`, `pengumuman.blade.php`, `pengguna.blade.php`.
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 3. Database, Aset, Deployment, & Dokumentasi
+- **`database/migrations/` & `database/seeders/`** — Skema tabel dan seeder data awal.
+- **`public/assets/landing/`** — Aset vektor SVG halaman landing.
+- **`api/index.php` & `vercel.json`** — Entrypoint & konfigurasi deployment serverless Vercel.
+- **`docs/`** — Dokumen proyek (`PPL Project akhir.pdf`, `Manual_Book_IMPACT_Masjid.docx`).
+- **`tests/Feature/SimMasjidApiTest.php`** — Pengujian otomatis alur API utama.

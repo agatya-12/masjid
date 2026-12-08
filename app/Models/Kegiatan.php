@@ -42,4 +42,9 @@ class Kegiatan extends Model
     {
         return $this->hasMany(TransaksiKeuangan::class, 'kegiatan_id');
     }
+
+    public function pendaftaran(): HasMany
+    {
+        return $this->hasMany(PendaftaranKegiatan::class, 'kegiatan_id');
+    }
 }

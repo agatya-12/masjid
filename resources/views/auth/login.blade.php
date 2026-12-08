@@ -39,12 +39,12 @@
 @endpush
 
 @section('content')
-<div id="auth-wrapper" class="auth-enter min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col lg:flex-row-reverse bg-[#f7f8ff] transition-all duration-300 ease-out">
+<div id="auth-wrapper" class="auth-enter min-h-screen lg:min-h-dvh flex flex-col lg:flex-row-reverse bg-[#f7f8ff] transition-all duration-300 ease-out">
     <!-- Hero Panel (Selalu di Sisi Kanan pada Desktop; Berganti Merah Coral <-> Kuning Emas) -->
-    <div id="hero-panel" class="relative lg:w-[52%] bg-[#ec3d56] text-white p-7 sm:p-10 xl:p-14 flex flex-col justify-between overflow-hidden min-h-[260px] lg:min-h-0 lg:h-full transition-colors duration-500 ease-out">
+    <div id="hero-panel" class="relative lg:w-[52%] bg-masjid-coral pattern-islami-light text-white p-7 sm:p-10 xl:p-14 flex flex-col justify-between overflow-hidden min-h-[260px] lg:min-h-dvh transition-colors duration-500 ease-out">
         <!-- Ornamen Geometri & Lingkaran Animasi -->
-        <div id="hero-circle-1" class="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#4e4b9f] opacity-90 transition-all duration-500"></div>
-        <div id="hero-circle-2" class="pointer-events-none absolute -bottom-10 right-36 w-32 h-32 rounded-full bg-[#fec227] transition-all duration-500 float-mid"></div>
+        <div id="hero-circle-1" class="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-masjid-indigo opacity-90 transition-all duration-500"></div>
+        <div id="hero-circle-2" class="pointer-events-none absolute -bottom-10 right-36 w-32 h-32 rounded-full bg-masjid-yellow transition-all duration-500 float-mid"></div>
         <div class="pointer-events-none absolute -top-16 -left-16 w-48 h-48 rounded-full bg-white/10 float-slow"></div>
         <div class="pointer-events-none absolute top-1/4 right-10 w-24 h-24 rounded-full bg-white/15 pulse-soft"></div>
 
@@ -71,7 +71,7 @@
         </div>
 
         <div id="hero-copy" class="relative z-10 max-w-md my-6 lg:my-8 auth-swap">
-            <div class="inline-flex items-center gap-2 bg-[#4e4b9f] text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-4 shadow-sm transition-colors duration-500" id="hero-badge-wrap">
+            <div class="inline-flex items-center gap-2 bg-masjid-indigo text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-4 shadow-sm transition-colors duration-500" id="hero-badge-wrap">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2c-.4 0-.75.23-.9.59C10.55 3.9 9.2 4.78 8.2 5.78 6.8 7.18 6 8.85 6 10.75V12H4.5a.75.75 0 0 0-.75.75V20a1 1 0 0 0 1 1h14.5a1 1 0 0 0 1-1v-7.25a.75.75 0 0 0-.75-.75H18v-1.25c0-1.9-.8-3.57-2.2-4.97-1-1-2.35-1.88-2.9-3.19A.98.98 0 0 0 12 2Zm-3 17v-3.25a3 3 0 0 1 6 0V19H9Z"/>
                 </svg>
@@ -97,11 +97,11 @@
             <!-- Toggle Jamaah / Pengurus -->
             <div class="bg-[#ececec] p-1.5 rounded-2xl flex gap-1.5 shadow-2xs">
                 <button type="button" id="tab-jamaah" onclick="switchRoleTab('jamaah')"
-                    class="flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-[#ec3d56] text-white shadow-sm">
+                    class="flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-[#d82e46] text-white shadow-sm">
                     Jamaah
                 </button>
                 <button type="button" id="tab-pengurus" onclick="switchRoleTab('admin')"
-                    class="flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 text-[#0f0f3d] hover:bg-white/60">
+                    class="flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 text-masjid-navy hover:bg-white/60">
                     Pengurus
                 </button>
             </div>
@@ -109,47 +109,47 @@
             <!-- Login Form -->
             <div id="login-box" class="space-y-4 auth-swap">
                 <div>
-                    <h1 id="login-title" class="text-2xl font-extrabold text-[#0f0f3d]">Masuk Jamaah</h1>
-                    <p id="login-subtitle" class="text-sm text-[#4a4a7a] mt-1">Masuk dengan akun yang sudah terdaftar.</p>
+                    <h1 id="login-title" class="text-2xl font-extrabold text-masjid-navy">Masuk Jamaah</h1>
+                    <p id="login-subtitle" class="text-sm text-masjid-muted mt-1">Masuk dengan akun yang sudah terdaftar.</p>
                 </div>
 
                 <form id="login-form" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-semibold text-[#0f0f3d] mb-1.5">Email</label>
+                        <label class="block text-sm font-semibold text-masjid-navy mb-1.5">Email</label>
                         <input type="email" id="login-email" required placeholder="nama@email.com"
-                            class="w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] focus:border-transparent transition">
+                            class="w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-indigo focus:border-transparent transition">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-[#0f0f3d] mb-1.5">Password</label>
+                        <label class="block text-sm font-semibold text-masjid-navy mb-1.5">Password</label>
                         <div class="relative">
                             <input type="password" id="login-password" required placeholder="Masukkan password"
-                                class="w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] focus:border-transparent transition pr-11">
+                                class="w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-indigo focus:border-transparent transition pr-11">
                             <button type="button" onclick="togglePwd('login-password', this)" aria-label="Tampilkan password"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0f0f3d] p-1 transition">
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-masjid-navy p-1 transition">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between text-xs text-[#4a4a7a]">
+                    <div class="flex items-center justify-between text-xs text-masjid-muted">
                         <label class="flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" class="rounded border-gray-300 accent-[#ec3d56]"> Ingat saya
+                            <input type="checkbox" class="rounded border-gray-300 accent-masjid-coral"> Ingat saya
                         </label>
-                        <span class="font-semibold text-[#0f0f3d]">Lupa password?</span>
+                        <span class="font-semibold text-masjid-navy">Lupa password?</span>
                     </div>
                     <button type="submit" id="login-submit-btn"
-                        class="btn-press w-full py-3.5 rounded-xl bg-[#ec3d56] hover:opacity-95 text-white font-bold text-base transition duration-200 flex items-center justify-center gap-2 shadow-sm">
+                        class="btn-press w-full py-3.5 rounded-xl bg-[#d82e46] hover:bg-[#c42840] text-white font-bold text-base transition duration-200 flex items-center justify-center gap-2 shadow-sm">
                         <span id="login-btn-text">Masuk</span>
                         <span id="login-btn-spin" class="hidden spin-loader"></span>
                     </button>
                 </form>
 
-                <div id="jamaah-register-prompt" class="text-center text-sm text-[#4a4a7a]">
+                <div id="jamaah-register-prompt" class="text-center text-sm text-masjid-muted">
                     Belum punya akun?
-                    <button type="button" onclick="toggleRegister(true)" class="font-bold text-[#ec3d56] hover:underline">
+                    <button type="button" onclick="toggleRegister(true)" class="font-bold text-[#d82e46] hover:underline">
                         Daftar sekarang
                     </button>
                 </div>
-                <div id="admin-note-prompt" class="hidden text-center text-sm text-[#4a4a7a]">
+                <div id="admin-note-prompt" class="hidden text-center text-sm text-masjid-muted">
                     Akun pengurus dibuat oleh admin masjid.
                 </div>
             </div>
@@ -157,53 +157,53 @@
             <!-- Register Form (Khusus Jamaah) -->
             <div id="register-box" class="hidden space-y-4 auth-swap">
                 <div>
-                    <h1 class="text-2xl font-extrabold text-[#0f0f3d]">Daftar Akun Jamaah</h1>
-                    <p class="text-sm text-[#4a4a7a] mt-1">Buat akun baru untuk berinfaq dan meminjam inventaris masjid.</p>
+                    <h1 class="text-2xl font-extrabold text-masjid-navy">Daftar Akun Jamaah</h1>
+                    <p class="text-sm text-masjid-muted mt-1">Buat akun baru untuk berinfaq dan meminjam inventaris masjid.</p>
                 </div>
                 <form id="register-form" class="space-y-3.5">
                     <div>
-                        <label class="block text-sm font-semibold text-[#0f0f3d] mb-1">Nama Lengkap</label>
+                        <label class="block text-sm font-semibold text-masjid-navy mb-1">Nama Lengkap</label>
                         <input type="text" id="reg-name" required placeholder="Nama lengkap"
-                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] focus:border-transparent transition">
+                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-indigo focus:border-transparent transition">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-[#0f0f3d] mb-1">Email</label>
+                        <label class="block text-sm font-semibold text-masjid-navy mb-1">Email</label>
                         <input type="email" id="reg-email" required placeholder="nama@email.com"
-                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] focus:border-transparent transition">
+                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-indigo focus:border-transparent transition">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-sm font-semibold text-[#0f0f3d] mb-1">Password</label>
+                            <label class="block text-sm font-semibold text-masjid-navy mb-1">Password</label>
                             <div class="relative">
                                 <input type="password" id="reg-password" required minlength="8" placeholder="Min. 8 karakter"
-                                    class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] focus:border-transparent transition pr-10">
+                                    class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-indigo focus:border-transparent transition pr-10">
                                 <button type="button" onclick="togglePwd('reg-password', this)" aria-label="Tampilkan password"
-                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0f0f3d] p-1 transition">
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-masjid-navy p-1 transition">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </button>
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-[#0f0f3d] mb-1">Konfirmasi Password</label>
+                            <label class="block text-sm font-semibold text-masjid-navy mb-1">Konfirmasi Password</label>
                             <div class="relative">
                                 <input type="password" id="reg-password-confirm" required minlength="8" placeholder="Ulangi password"
-                                    class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] focus:border-transparent transition pr-10">
+                                    class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-indigo focus:border-transparent transition pr-10">
                                 <button type="button" onclick="togglePwd('reg-password-confirm', this)" aria-label="Tampilkan password"
-                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#0f0f3d] p-1 transition">
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-masjid-navy p-1 transition">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </button>
                             </div>
                         </div>
                     </div>
                     <button type="submit" id="reg-submit-btn"
-                        class="btn-press w-full py-3 rounded-xl bg-[#ec3d56] hover:opacity-95 text-white font-bold text-base transition flex items-center justify-center gap-2 shadow-sm">
+                        class="btn-press w-full py-3 rounded-xl bg-[#d82e46] hover:bg-[#c42840] text-white font-bold text-base transition flex items-center justify-center gap-2 shadow-sm">
                         <span id="reg-btn-text">Daftar Sekarang</span>
                         <span id="reg-btn-spin" class="hidden spin-loader"></span>
                     </button>
                 </form>
-                <div class="text-center text-sm text-[#4a4a7a]">
+                <div class="text-center text-sm text-masjid-muted">
                     Sudah punya akun?
-                    <button type="button" onclick="toggleRegister(false)" class="font-bold text-[#ec3d56] hover:underline">
+                    <button type="button" onclick="toggleRegister(false)" class="font-bold text-[#d82e46] hover:underline">
                         Masuk di sini
                     </button>
                 </div>
@@ -277,44 +277,44 @@
 
         if (role === 'admin') {
             // Form TETAP di Kiri, Hero Kanan berganti Kuning Emas dengan animasi
-            heroPanel.className = 'relative lg:w-[52%] bg-[#fec227] text-white p-7 sm:p-10 xl:p-14 flex flex-col justify-between overflow-hidden min-h-[260px] lg:min-h-0 lg:h-full transition-colors duration-500 ease-out';
-            c1.className = 'pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#e6a600] opacity-80 transition-all duration-500';
-            c2.className = 'pointer-events-none absolute -bottom-10 right-36 w-32 h-32 rounded-full bg-[#ec3d56] transition-all duration-500 float-mid';
-            dot.className = 'w-3.5 h-3.5 rounded-full bg-[#ec3d56] inline-block shrink-0 transition-all duration-500 group-hover:scale-125';
-            badgeWrap.className = 'inline-flex items-center gap-2 bg-[#0f0f3d] text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-4 shadow-sm transition-colors duration-500';
+            heroPanel.className = 'relative lg:w-[52%] bg-masjid-yellow pattern-islami-light text-white p-7 sm:p-10 xl:p-14 flex flex-col justify-between overflow-hidden min-h-[260px] lg:min-h-dvh transition-colors duration-500 ease-out';
+            c1.className = 'pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-masjid-yellowDark opacity-80 transition-all duration-500';
+            c2.className = 'pointer-events-none absolute -bottom-10 right-36 w-32 h-32 rounded-full bg-masjid-coral transition-all duration-500 float-mid';
+            dot.className = 'w-3.5 h-3.5 rounded-full bg-masjid-coral inline-block shrink-0 transition-all duration-500 group-hover:scale-125';
+            badgeWrap.className = 'inline-flex items-center gap-2 bg-masjid-navy text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-4 shadow-sm transition-colors duration-500';
 
-            tabP.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-[#fec227] text-white shadow-sm';
-            tabJ.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 text-[#0f0f3d] hover:bg-white/60';
+            tabP.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-masjid-yellow text-masjid-navy shadow-sm';
+            tabJ.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 text-masjid-navy hover:bg-white/60';
             badge.textContent = 'Portal Admin / Pengurus';
             heading.textContent = 'Kelola masjid dengan lebih mudah';
             desc.textContent = 'Akses keuangan, kegiatan, inventaris, jadwal petugas, dan pengumuman.';
             title.textContent = 'Masuk Pengurus';
             sub.textContent = 'Khusus akun dengan role admin.';
             if (txt) txt.textContent = 'Masuk sebagai Pengurus';
-            btn.className = 'btn-press w-full py-3.5 rounded-xl bg-[#fec227] hover:bg-[#e6a600] text-white font-bold text-base transition duration-200 flex items-center justify-center gap-2 shadow-sm';
-            emailInp.className = 'w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#fec227] focus:border-transparent transition';
-            pwdInp.className = 'w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#fec227] focus:border-transparent transition pr-11';
+            btn.className = 'btn-press w-full py-3.5 rounded-xl bg-masjid-yellow hover:bg-masjid-yellowDark text-masjid-navy font-bold text-base transition duration-200 flex items-center justify-center gap-2 shadow-sm';
+            emailInp.className = 'w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-yellowDark focus:border-transparent transition';
+            pwdInp.className = 'w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-yellowDark focus:border-transparent transition pr-11';
             regPrompt.classList.add('hidden');
             adminNote.classList.remove('hidden');
         } else {
             // Form TETAP di Kiri, Hero Kanan Merah Coral dengan animasi
-            heroPanel.className = 'relative lg:w-[52%] bg-[#ec3d56] text-white p-7 sm:p-10 xl:p-14 flex flex-col justify-between overflow-hidden min-h-[260px] lg:min-h-0 lg:h-full transition-colors duration-500 ease-out';
-            c1.className = 'pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#4e4b9f] opacity-90 transition-all duration-500';
-            c2.className = 'pointer-events-none absolute -bottom-10 right-36 w-32 h-32 rounded-full bg-[#fec227] transition-all duration-500 float-mid';
-            dot.className = 'w-3.5 h-3.5 rounded-full bg-[#4e4b9f] inline-block shrink-0 transition-all duration-500 group-hover:scale-125';
-            badgeWrap.className = 'inline-flex items-center gap-2 bg-[#4e4b9f] text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-4 shadow-sm transition-colors duration-500';
+            heroPanel.className = 'relative lg:w-[52%] bg-masjid-coral pattern-islami-light text-white p-7 sm:p-10 xl:p-14 flex flex-col justify-between overflow-hidden min-h-[260px] lg:min-h-dvh transition-colors duration-500 ease-out';
+            c1.className = 'pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-masjid-indigo opacity-90 transition-all duration-500';
+            c2.className = 'pointer-events-none absolute -bottom-10 right-36 w-32 h-32 rounded-full bg-masjid-yellow transition-all duration-500 float-mid';
+            dot.className = 'w-3.5 h-3.5 rounded-full bg-masjid-indigo inline-block shrink-0 transition-all duration-500 group-hover:scale-125';
+            badgeWrap.className = 'inline-flex items-center gap-2 bg-masjid-indigo text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-4 shadow-sm transition-colors duration-500';
 
-            tabJ.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-[#ec3d56] text-white shadow-sm';
-            tabP.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 text-[#0f0f3d] hover:bg-white/60';
+            tabJ.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-[#d82e46] text-white shadow-sm';
+            tabP.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 text-masjid-navy hover:bg-white/60';
             badge.textContent = 'Portal Jamaah';
             heading.textContent = 'Selamat datang kembali';
             desc.textContent = 'Masuk untuk berinfaq, mendaftar kegiatan, dan meminjam inventaris masjid.';
             title.textContent = 'Masuk Jamaah';
             sub.textContent = 'Masuk dengan akun yang sudah terdaftar.';
             if (txt) txt.textContent = 'Masuk';
-            btn.className = 'btn-press w-full py-3.5 rounded-xl bg-[#ec3d56] hover:opacity-95 text-white font-bold text-base transition duration-200 flex items-center justify-center gap-2 shadow-sm';
-            emailInp.className = 'w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] focus:border-transparent transition';
-            pwdInp.className = 'w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] focus:border-transparent transition pr-11';
+            btn.className = 'btn-press w-full py-3.5 rounded-xl bg-[#d82e46] hover:bg-[#c42840] text-white font-bold text-base transition duration-200 flex items-center justify-center gap-2 shadow-sm';
+            emailInp.className = 'w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-indigo focus:border-transparent transition';
+            pwdInp.className = 'w-full px-4 py-3 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-masjid-indigo focus:border-transparent transition pr-11';
             regPrompt.classList.remove('hidden');
             adminNote.classList.add('hidden');
         }

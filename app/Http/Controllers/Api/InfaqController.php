@@ -39,6 +39,14 @@ class InfaqController extends BaseApiController
 
         $instruksi = $paymentGateway->createPaymentInstruction($infaq);
 
+        if (! empty($instruksi['snap_token']) || ! empty($instruksi['redirect_url'])) {
+            $infaq->update([
+                'snap_token' => $instruksi['snap_token'] ?? null,
+                'redirect_url' => $instruksi['redirect_url'] ?? null,
+            ]);
+            $infaq->refresh();
+        }
+
         ActivityLogger::log(
             $request->user()->id,
             'Mengajukan infaq online (menunggu pembayaran)',
@@ -54,10 +62,38 @@ class InfaqController extends BaseApiController
     }
 
     /**
-     * Konfirmasi pembayaran infaq oleh jamaah setelah menyelesaikan QRIS / Transfer / E-Wallet.
+     * Konfirmasi pembayaran infaq oleh jamaah setelah menyelesaikan QRIS / Transfer / E-Wallet / Midtrans Snap.
      */
-    public function konfirmasi(Request $request, int $id): JsonResponse
+    public function konfirmasi(Request $request, int $id, PaymentGatewayService $paymentGateway): JsonResponse
     {
+        $existing = Infaq::where('user_id', $request->user()->id)->find($id);
+        if (! $existing) {
+            return $this->errorResponse('Data infaq tidak ditemukan.', 404);
+        }
+
+        if ($existing->status === 'berhasil') {
+            return $this->successResponse(['infaq' => $existing], 'Alhamdulillah, pembayaran infaq Anda berhasil dikonfirmasi.');
+        }
+
+        if (in_array($existing->status, ['gagal', 'kedaluwarsa'], true)) {
+            return $this->errorResponse('Pembayaran infaq ini sudah gagal atau kedaluwarsa.', 422);
+        }
+
+        // Jika menggunakan Midtrans dan transaksi punya snap_token, verifikasi status asli ke Midtrans API.
+        if ($paymentGateway->usesMidtrans() && ! empty($existing->snap_token)) {
+            $check = $paymentGateway->checkTransactionStatus($existing->kode_pembayaran);
+            if ($check['status'] === 'pending') {
+                return $this->successResponse([
+                    'infaq' => $existing,
+                    'payment_status' => 'pending',
+                ], 'Pembayaran masih menunggu penyelesaian di Midtrans.');
+            }
+            if (in_array($check['status'], ['gagal', 'kedaluwarsa'], true)) {
+                $existing->update(['status' => $check['status']]);
+                return $this->errorResponse('Pembayaran infaq gagal atau kedaluwarsa di Midtrans.', 422);
+            }
+        }
+
         $result = DB::transaction(function () use ($request, $id) {
             $infaq = Infaq::where('user_id', $request->user()->id)
                 ->lockForUpdate()
@@ -133,10 +169,12 @@ class InfaqController extends BaseApiController
             return $this->errorResponse('Callback tidak valid dan diabaikan.', 400);
         }
 
-        $validated = $request->validate([
+        $normalized = $paymentGateway->normalizeCallbackPayload($payload);
+
+        $validated = validator($normalized, [
             'kode_pembayaran' => ['required', 'string'],
             'status' => ['required', Rule::in(['pending', 'berhasil', 'gagal', 'kedaluwarsa'])],
-        ]);
+        ])->validate();
 
         $result = DB::transaction(function () use ($validated) {
             $infaq = Infaq::where('kode_pembayaran', $validated['kode_pembayaran'])

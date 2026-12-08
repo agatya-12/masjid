@@ -3,668 +3,23 @@
 @section('title', 'Beranda Jamaah — IMPACT Masjid')
 
 @section('content')
-<div class="min-h-screen flex flex-col bg-[#f6f7fa]">
-    <!-- Top Navbar Coral (Persis Figma Beranda Jamaah) -->
-    <header class="bg-[#ec3d56] text-white sticky top-0 z-30 shadow-sm">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 xl:gap-4">
-            <a href="/portal" class="flex items-center gap-2.5 sm:gap-3 font-extrabold text-sm sm:text-base tracking-wide min-w-0 shrink-0 group">
-                <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-[#ec3d56] flex items-center justify-center shadow-2xs shrink-0 transition-transform group-hover:scale-105">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 2c-.4 0-.75.23-.9.59C10.55 3.9 9.2 4.78 8.2 5.78 6.8 7.18 6 8.85 6 10.75V12H4.5a.75.75 0 0 0-.75.75V20a1 1 0 0 0 1 1h14.5a1 1 0 0 0 1-1v-7.25a.75.75 0 0 0-.75-.75H18v-1.25c0-1.9-.8-3.57-2.2-4.97-1-1-2.35-1.88-2.9-3.19A.98.98 0 0 0 12 2Zm-3 17v-3.25a3 3 0 0 1 6 0V19H9Z"/>
-                    </svg>
-                </span>
-                <span id="nav-masjid-name" class="uppercase tracking-wide truncate max-w-[140px] sm:max-w-[200px] lg:max-w-[210px] xl:max-w-xs">IMPACT MASJID</span>
-            </a>
-
-            <nav class="hidden lg:flex items-center gap-1 xl:gap-2 text-xs xl:text-sm font-semibold whitespace-nowrap">
-                <button onclick="switchSection('beranda')" data-nav="beranda" class="nav-btn shrink-0 whitespace-nowrap px-4 xl:px-5 py-1.5 rounded-full bg-white text-[#ec3d56] font-bold shadow-2xs transition">Beranda</button>
-                <button onclick="switchSection('kegiatan')" data-nav="kegiatan" class="nav-btn shrink-0 whitespace-nowrap px-3.5 xl:px-4 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Kegiatan</button>
-                <button onclick="switchSection('transparansi')" data-nav="transparansi" class="nav-btn shrink-0 whitespace-nowrap px-3.5 xl:px-4 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Laporan Keuangan</button>
-                <button onclick="switchSection('peminjaman')" data-nav="peminjaman" class="nav-btn shrink-0 whitespace-nowrap px-3.5 xl:px-4 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Pinjam Inventaris</button>
-                <button onclick="switchSection('infaq')" data-nav="infaq" class="nav-btn shrink-0 whitespace-nowrap px-3.5 xl:px-4 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Berinfaq</button>
-            </nav>
-
-            <div class="relative flex items-center gap-3 shrink-0" id="auth-nav-actions">
-                <a href="/login" class="btn-press px-4 py-1.5 rounded-full bg-white text-[#ec3d56] font-bold text-xs sm:text-sm hover:bg-gray-50 transition shadow-2xs">
-                    Masuk / Daftar
-                </a>
-            </div>
-        </div>
-
-        <!-- Mobile & Tablet Scrollable Nav -->
-        <nav class="lg:hidden border-t border-white/15 px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-semibold whitespace-nowrap">
-            <button onclick="switchSection('beranda')" data-nav="beranda" class="nav-btn shrink-0 whitespace-nowrap px-4 py-1.5 rounded-full bg-white text-[#ec3d56] font-bold transition">Beranda</button>
-            <button onclick="switchSection('kegiatan')" data-nav="kegiatan" class="nav-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Kegiatan</button>
-            <button onclick="switchSection('transparansi')" data-nav="transparansi" class="nav-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Laporan Keuangan</button>
-            <button onclick="switchSection('peminjaman')" data-nav="peminjaman" class="nav-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Pinjam Inventaris</button>
-            <button onclick="switchSection('infaq')" data-nav="infaq" class="nav-btn shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Berinfaq</button>
-        </nav>
-    </header>
+<div class="min-h-screen flex flex-col bg-masjid-bg">
+    @include('portal.partials.navbar')
 
     <!-- Main Content -->
     <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 xl:py-7 space-y-6 xl:space-y-7">
-        <!-- ==================== SECTION: BERANDA (PERSIS FIGMA) ==================== -->
-        <section id="sec-beranda" class="portal-section active-section space-y-6 xl:space-y-7">
-            <!-- Hero Card Merah Coral Jadwal Salat Hari Ini -->
-            <div class="relative overflow-hidden rounded-[24px] p-5 sm:p-6 xl:p-8 text-white shadow-md" style="background: linear-gradient(135deg, #ee3f58 0%, #e6344d 100%);">
-                <div class="pointer-events-none absolute -left-16 -bottom-24 w-64 h-64 rounded-full bg-white/5"></div>
-                <div class="pointer-events-none absolute right-10 -top-20 w-56 h-56 rounded-full bg-white/5"></div>
-
-                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 xl:gap-6 items-center">
-                    <!-- Kiri: Tanggal, Judul, dan 5 Kartu Waktu Salat -->
-                    <div class="lg:col-span-7 xl:col-span-8 min-w-0 space-y-4 xl:space-y-5">
-                        <div>
-                            <div class="inline-flex items-center gap-2 bg-white/20 text-white text-xs font-medium px-3.5 py-1.5 rounded-full">
-                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                                </svg>
-                                <span id="jadwal-tanggal-label">Memuat tanggal...</span>
-                            </div>
-                            <h1 class="text-2xl sm:text-[26px] xl:text-[32px] font-extrabold tracking-tight leading-tight mt-3">Jadwal Salat Hari Ini</h1>
-                            <p id="hero-masjid-alamat" class="text-white/85 text-xs sm:text-sm mt-1">
-                                Waktu Sholat sesuai lokasi anda
-                            </p>
-                        </div>
-
-                        <!-- 5 Kartu Waktu Salat -->
-                        <div id="jadwal-salat-pills" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-2.5 xl:gap-3 pt-1"></div>
-                    </div>
-
-                    <!-- Kanan: Glass Card Salat Berikutnya -->
-                    <div class="lg:col-span-5 xl:col-span-4 min-w-0">
-                        <div id="next-prayer-card" class="bg-white/15 backdrop-blur-xs rounded-2xl p-4 sm:p-5 xl:p-6 border border-white/15 space-y-4">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <div class="text-xs text-white/85 font-medium">Salat berikutnya</div>
-                                    <div id="next-prayer-name" class="text-xl sm:text-2xl xl:text-3xl font-extrabold text-white leading-tight mt-0.5">-</div>
-                                    <div id="next-prayer-countdown" class="mt-2.5 inline-block bg-white text-[#ec3d56] text-[11px] font-bold px-3 py-1 rounded-full shadow-2xs">
-                                        Memuat...
-                                    </div>
-                                </div>
-                                <div id="next-prayer-time" class="text-3xl sm:text-4xl xl:text-[42px] font-extrabold text-[#fec227] leading-none tracking-tight shrink-0">
-                                    --:--
-                                </div>
-                            </div>
-
-                            <div class="space-y-2 pt-1">
-                                <div class="flex items-center justify-between text-[11px] text-white/85 font-medium">
-                                    <span id="next-prayer-prev-label">-</span>
-                                    <span id="next-prayer-curr-label">-</span>
-                                </div>
-                                <div class="relative h-1.5 w-full rounded-full bg-white/30">
-                                    <div id="next-prayer-progress-fill" class="h-full rounded-full bg-white transition-all duration-500" style="width: 0%;"></div>
-                                    <span id="next-prayer-progress-dot" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-[#fec227] border-2 border-white shadow transition-all duration-500" style="left: 0%;"></span>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center gap-1.5 text-xs text-white/90 pt-0.5">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-white/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                    <circle cx="12" cy="10" r="3"></circle>
-                                </svg>
-                                <span id="next-prayer-location" class="truncate">Lokasi Masjid</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Kegiatan Mendatang -->
-            <div class="space-y-4">
-                <div class="flex items-end justify-between gap-4">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-[#0f0f3d] leading-snug">Kegiatan Mendatang</h2>
-                        <p class="text-xs text-[#6e7382] mt-0.5">Ikuti dan daftarkan diri pada kegiatan masjid.</p>
-                    </div>
-                    <button onclick="switchSection('kegiatan')" class="text-xs font-bold text-[#ec3d56] hover:underline shrink-0">Lihat semua</button>
-                </div>
-                <div id="beranda-kegiatan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 xl:gap-5"></div>
-            </div>
-
-            <!-- Row Bawah: Pengumuman (Kiri) + Transparansi Keuangan Ungu (Kanan) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                <div class="lg:col-span-6 bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 flex flex-col shadow-2xs">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-base sm:text-lg font-extrabold text-[#0f0f3d]">Pengumuman</h2>
-                        <button onclick="switchSection('pengumuman')" class="text-xs font-bold text-[#ec3d56] hover:underline">Lihat semua</button>
-                    </div>
-                    <div id="beranda-pengumuman" class="divide-y divide-gray-100 text-sm flex-1"></div>
-                </div>
-
-                <div class="relative overflow-hidden lg:col-span-6 rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between shadow-sm" style="background: linear-gradient(135deg, #3c3883 0%, #343076 55%, #2b2768 100%);">
-                    <div class="relative z-10 flex items-start justify-between gap-3">
-                        <div>
-                            <h2 class="text-base sm:text-lg font-extrabold text-white">Transparansi Keuangan</h2>
-                            <p id="beranda-transparansi-range" class="text-xs text-white/70 mt-0.5">Ringkasan laporan keuangan</p>
-                        </div>
-                        <button onclick="switchSection('transparansi')" class="text-xs font-bold text-[#fec227] hover:underline shrink-0">Lihat laporan</button>
-                    </div>
-
-                    <div id="beranda-transparansi" class="relative z-10 grid grid-cols-3 gap-3 mt-4">
-                        <div>
-                            <div class="text-[11px] text-white/75">Pemasukan</div>
-                            <div class="text-sm sm:text-lg font-extrabold text-[#22e04a] mt-0.5">Rp 0</div>
-                        </div>
-                        <div>
-                            <div class="text-[11px] text-white/75">Pengeluaran</div>
-                            <div class="text-sm sm:text-lg font-extrabold text-[#ff2b2b] mt-0.5">Rp 0</div>
-                        </div>
-                        <div>
-                            <div class="text-[11px] text-white/75">Saldo</div>
-                            <div class="text-sm sm:text-lg font-extrabold text-white mt-0.5">Rp 0</div>
-                        </div>
-                    </div>
-
-                    <!-- Mini Bar Chart Pemasukan vs Pengeluaran -->
-                    <div id="beranda-transparansi-chart" class="relative z-10 mt-5 pt-2 flex items-end justify-between gap-2 sm:gap-4 h-24"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION: KEGIATAN (PERSIS FIGMA) -->
-        <section id="sec-kegiatan" class="portal-section space-y-6">
-            <div class="relative overflow-hidden rounded-[24px] px-7 py-7 text-white shadow-md" style="background: linear-gradient(135deg, #ee3f58 0%, #e6344d 100%);">
-                <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10"></div>
-                <div class="relative z-10">
-                    <h1 class="text-2xl sm:text-[32px] font-extrabold tracking-tight">Kegiatan Masjid</h1>
-                    <p class="text-xs sm:text-sm text-white/90 mt-1">Jadwal kegiatan dan acara yang akan datang.</p>
-
-                    <div id="kegiatan-filter-pills" class="flex flex-wrap items-center gap-2 mt-5">
-                        <button type="button" onclick="setKegiatanFilter('Semua')" data-filter="Semua" class="keg-filter-btn px-4 py-1.5 rounded-full bg-white text-[#ec3d56] font-bold text-xs shadow-2xs transition">Semua</button>
-                        <button type="button" onclick="setKegiatanFilter('Kajian')" data-filter="Kajian" class="keg-filter-btn px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-semibold text-xs transition">Kajian</button>
-                        <button type="button" onclick="setKegiatanFilter('Sosial')" data-filter="Sosial" class="keg-filter-btn px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-semibold text-xs transition">Sosial</button>
-                        <button type="button" onclick="setKegiatanFilter('Pengajian')" data-filter="Pengajian" class="keg-filter-btn px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-semibold text-xs transition">Pengajian</button>
-                        <button type="button" onclick="setKegiatanFilter('Anak')" data-filter="Anak" class="keg-filter-btn px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-semibold text-xs transition">Anak</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-4">
-                <span id="kegiatan-count-label" class="text-sm font-extrabold text-[#0f0f3d]">Memuat kegiatan...</span>
-                <button type="button" onclick="toggleKegiatanSort()" id="kegiatan-sort-btn" class="text-xs font-medium text-[#4a4a7a] hover:text-[#0f0f3d] transition">
-                    Urutkan: Terdekat
-                </button>
-            </div>
-
-            <div id="list-kegiatan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 xl:gap-5"></div>
-        </section>
-
-        <!-- SECTION: PENGUMUMAN -->
-        <section id="sec-pengumuman" class="portal-section space-y-5">
-            <div class="relative overflow-hidden bg-[#ec3d56] rounded-3xl px-7 py-8 text-white shadow-md">
-                <div class="pointer-events-none absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10"></div>
-                <h1 class="relative z-10 text-2xl sm:text-3xl font-extrabold">Pengumuman Masjid</h1>
-                <p class="relative z-10 text-xs sm:text-sm text-white/90 mt-1">Informasi resmi dan pengumuman terbaru dari pengurus masjid.</p>
-            </div>
-            <div id="list-pengumuman" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
-        </section>
-
-        <!-- SECTION: LAPORAN KEUANGAN / TRANSPARANSI (PERSIS FIGMA) -->
-        <section id="sec-transparansi" class="portal-section space-y-6">
-            <!-- Hero Banner Merah Coral -->
-            <div class="relative overflow-hidden rounded-[24px] px-7 py-7 text-white shadow-md" style="background: linear-gradient(135deg, #ee3f58 0%, #e6344d 100%);">
-                <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10"></div>
-                <div class="relative z-10">
-                    <h1 class="text-2xl sm:text-[32px] font-extrabold tracking-tight">Laporan Keuangan</h1>
-                    <p class="text-xs sm:text-sm text-white/90 mt-1">Transparansi pemasukan dan pengeluaran masjid.</p>
-
-                    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-                        <span id="trans-year-pill" class="inline-flex items-center bg-white text-[#ec3d56] text-xs font-bold px-4 py-1.5 rounded-full shadow-2xs">
-                            Tahun {{ date('Y') }}
-                        </span>
-                        <button type="button" onclick="downloadAllTransparansiCsv()" class="btn-press inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-[#0f0f3d] text-xs font-bold px-4 py-2 rounded-xl shadow-2xs transition">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="7 10 12 15 17 10"></polyline>
-                                <line x1="12" y1="15" x2="12" y2="3"></line>
-                            </svg>
-                            <span>Unduh Laporan</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3 Summary Cards: Hijau, Merah, Ungu -->
-            <div id="transparansi-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="relative rounded-2xl p-4 sm:p-5 text-white shadow-sm flex items-center gap-3.5 sm:gap-4 min-w-0" style="background-color: #00dc2a;">
-                    <span id="trans-pct-masuk" class="hidden absolute top-3 right-3 bg-white/25 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full"></span>
-                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/25 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="12" y1="19" x2="12" y2="5"></line>
-                            <polyline points="5 12 12 5 19 12"></polyline>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-xs font-medium text-white/90">Total Pemasukan</div>
-                        <div id="trans-sum-masuk" class="text-lg sm:text-xl xl:text-2xl font-extrabold mt-0.5 truncate">Rp 0</div>
-                    </div>
-                </div>
-
-                <div class="relative rounded-2xl p-4 sm:p-5 text-white shadow-sm flex items-center gap-3.5 sm:gap-4 min-w-0" style="background-color: #ff2020;">
-                    <span id="trans-pct-keluar" class="hidden absolute top-3 right-3 bg-white/25 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full"></span>
-                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/25 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <polyline points="19 12 12 19 5 12"></polyline>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-xs font-medium text-white/90">Total Pengeluaran</div>
-                        <div id="trans-sum-keluar" class="text-lg sm:text-xl xl:text-2xl font-extrabold mt-0.5 truncate">Rp 0</div>
-                    </div>
-                </div>
-
-                <div class="rounded-2xl p-4 sm:p-5 text-white shadow-sm flex items-center gap-3.5 sm:gap-4 min-w-0" style="background-color: #4b4899;">
-                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                            <line x1="2" y1="10" x2="22" y2="10"></line>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-xs font-medium text-white/90">Saldo Akhir</div>
-                        <div id="trans-sum-saldo" class="text-lg sm:text-xl xl:text-2xl font-extrabold mt-0.5 truncate">Rp 0</div>
-                        <div class="text-[11px] text-white/75 mt-0.5 truncate">Pemasukan dikurangi pengeluaran</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Middle Row: Arus Kas (Line Chart) + Alokasi Pengeluaran (Donut Chart) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                <div class="lg:col-span-7 min-w-0 bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <h2 id="trans-arus-title" class="text-base sm:text-lg font-extrabold text-[#0f0f3d]">Arus Kas</h2>
-                            <p class="text-xs text-[#6e7382] mt-0.5">Perbandingan pemasukan dan pengeluaran per bulan</p>
-                        </div>
-                        <div class="flex items-center gap-4 text-xs font-semibold text-[#4a4a7a]">
-                            <span class="inline-flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#1de245]"></span> Pemasukan
-                            </span>
-                            <span class="inline-flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#ff2b2b]"></span> Pengeluaran
-                            </span>
-                        </div>
-                    </div>
-                    <div id="trans-arus-chart" class="mt-4 w-full min-h-[210px] flex items-center justify-center"></div>
-                </div>
-
-                <div class="lg:col-span-5 min-w-0 bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-[#0f0f3d]">Alokasi Pengeluaran</h2>
-                        <p class="text-xs text-[#6e7382] mt-0.5">Berdasarkan kategori</p>
-                    </div>
-                    <div class="mt-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-5 flex-1">
-                        <div id="trans-donut-wrap" class="relative w-36 h-36 shrink-0 flex items-center justify-center">
-                            <svg id="trans-donut-svg" viewBox="0 0 120 120" class="w-full h-full -rotate-90"></svg>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
-                                <div id="trans-donut-total" class="text-sm font-extrabold text-[#0f0f3d] leading-tight">Rp 0</div>
-                                <div class="text-[11px] text-[#6e7382]">total</div>
-                            </div>
-                        </div>
-                        <div id="trans-alokasi-legend" class="w-full flex-1 space-y-2.5 text-xs"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tabel Laporan per Periode -->
-            <div class="bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 shadow-2xs space-y-4">
-                <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-[#0f0f3d]">Laporan per Periode</h2>
-                    <p class="text-xs text-[#6e7382] mt-0.5">Rekap bulanan yang telah diaudit pengurus</p>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs sm:text-sm">
-                        <thead>
-                            <tr class="bg-[#f4f5fb] text-xs font-bold text-[#4a4a7a]">
-                                <th class="py-3 pl-4 pr-3 rounded-l-xl">Periode</th>
-                                <th class="py-3 px-3">Pemasukan</th>
-                                <th class="py-3 px-3">Pengeluaran</th>
-                                <th class="py-3 px-3">Saldo Akhir</th>
-                                <th class="py-3 pl-3 pr-4 rounded-r-xl">Dokumen</th>
-                            </tr>
-                        </thead>
-                        <tbody id="list-transparansi" class="divide-y divide-gray-100"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION: BERINFAQ (PERSIS FIGMA) -->
-        <section id="sec-infaq" class="portal-section space-y-6">
-            <!-- Coral hero banner -->
-            <div class="relative overflow-hidden rounded-[24px] px-7 py-7 text-white shadow-md" style="background: linear-gradient(135deg, #ee3f58 0%, #e6344d 100%);">
-                <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10"></div>
-                <h1 class="relative z-10 text-2xl sm:text-[32px] font-extrabold tracking-tight">Berinfaq</h1>
-                <p class="relative z-10 text-xs sm:text-sm text-white/90 mt-1">Infaq anda tercatat otomatis di laporan keuangan.</p>
-            </div>
-
-            <!-- Guest notice -->
-            <div id="infaq-guest-notice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-center justify-between gap-4">
-                <p class="text-sm font-medium text-amber-900">Silakan masuk terlebih dahulu untuk melakukan infaq online.</p>
-                <a href="/login" class="btn-press px-4 py-2 rounded-xl bg-[#ec3d56] text-white font-bold text-sm shrink-0">Masuk</a>
-            </div>
-
-            <!-- Auth area: 2-column adaptive layout -->
-            <div id="infaq-auth-area" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <!-- Kolom Kiri: Nominal, Metode, CTA & Instruksi Pembayaran -->
-                <div class="lg:col-span-7 space-y-5 min-w-0">
-                    <!-- Card 1: Nominal input -->
-                    <div class="bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 space-y-5 shadow-2xs">
-                        <div class="text-xs font-semibold text-[#6e7382]">Nominal infaq</div>
-                        <div class="flex items-baseline border-b-2 border-[#ec3d56] pb-2.5">
-                            <span class="text-xl sm:text-2xl font-bold text-[#6e7382] mr-2">Rp</span>
-                            <input type="number" id="infaq-jumlah" min="1000" step="1000" value="0" oninput="updateInfaqButtonState()"
-                                class="flex-1 text-3xl sm:text-4xl font-extrabold bg-transparent border-0 focus:outline-none text-[#0f0f3d] placeholder-gray-300 min-w-0"
-                                placeholder="0">
-                        </div>
-
-                        <div class="space-y-2">
-                            <div class="text-xs font-medium text-[#6e7382]">Pilih cepat</div>
-                            <div class="flex flex-wrap gap-2">
-                                <button type="button" onclick="setInfaqNominal(10000)" class="btn-press px-3.5 py-1.5 rounded-full bg-white border border-gray-200 hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 10.000</button>
-                                <button type="button" onclick="setInfaqNominal(25000)" class="btn-press px-3.5 py-1.5 rounded-full bg-white border border-gray-200 hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 25.000</button>
-                                <button type="button" onclick="setInfaqNominal(50000)" class="btn-press px-3.5 py-1.5 rounded-full bg-white border border-gray-200 hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 50.000</button>
-                                <button type="button" onclick="setInfaqNominal(100000)" class="btn-press px-3.5 py-1.5 rounded-full bg-white border border-gray-200 hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 100.000</button>
-                                <button type="button" onclick="setInfaqNominal(250000)" class="btn-press px-3.5 py-1.5 rounded-full bg-white border border-gray-200 hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 250.000</button>
-                            </div>
-                        </div>
-
-                        <button type="button" id="btn-infaq-submit-top" onclick="submitInfaq()"
-                            class="btn-press w-full py-3 rounded-xl bg-[#f3f4f6] hover:bg-[#e5e7eb] text-[#0f0f3d] font-bold text-sm transition">
-                            Submit
-                        </button>
-                    </div>
-
-                    <!-- Card 2: Metode pembayaran -->
-                    <div class="bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 space-y-3.5 shadow-2xs">
-                        <div>
-                            <h3 class="text-sm sm:text-base font-extrabold text-[#0f0f3d]">Metode pembayaran</h3>
-                            <p class="text-xs text-[#6e7382] mt-0.5">Pilih salah satu metode</p>
-                        </div>
-                        <div id="infaq-metode-list" class="space-y-2.5">
-                            <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white hover:bg-gray-50 has-[:checked]:bg-[#fdecee]/60 cursor-pointer border border-gray-200 has-[:checked]:border-[#ec3d56] transition">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-9 h-9 rounded-xl bg-[#fdecee] text-[#ec3d56] flex items-center justify-center shrink-0">
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <rect x="3" y="3" width="7" height="7"></rect>
-                                            <rect x="14" y="3" width="7" height="7"></rect>
-                                            <rect x="3" y="14" width="7" height="7"></rect>
-                                            <path d="M14 14h3v3h-3z"></path>
-                                            <path d="M20 14v7h-7"></path>
-                                        </svg>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <div class="text-sm font-bold text-[#0f0f3d]">QRIS</div>
-                                        <div class="text-xs text-[#6e7382] truncate">Scan dengan aplikasi pembayaran apa pun</div>
-                                    </div>
-                                </div>
-                                <input type="radio" name="infaq-metode" value="qris" checked onchange="updateInfaqButtonState()" class="accent-[#ec3d56] w-4 h-4 shrink-0">
-                            </label>
-
-                            <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white hover:bg-gray-50 has-[:checked]:bg-[#fdecee]/60 cursor-pointer border border-gray-200 has-[:checked]:border-[#ec3d56] transition">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-9 h-9 rounded-xl bg-[#f3f4f6] text-[#4a4a7a] flex items-center justify-center shrink-0">
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M3 21h18"></path>
-                                            <path d="M3 10h18"></path>
-                                            <path d="M5 6l7-3 7 3"></path>
-                                            <path d="M4 10v11"></path>
-                                            <path d="M20 10v11"></path>
-                                            <path d="M8 14v3"></path>
-                                            <path d="M12 14v3"></path>
-                                            <path d="M16 14v3"></path>
-                                        </svg>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <div class="text-sm font-bold text-[#0f0f3d]">Transfer Bank</div>
-                                        <div class="text-xs text-[#6e7382] truncate">BCA, BRI, Mandiri, BNI</div>
-                                    </div>
-                                </div>
-                                <input type="radio" name="infaq-metode" value="va_bca" onchange="updateInfaqButtonState()" class="accent-[#ec3d56] w-4 h-4 shrink-0">
-                            </label>
-
-                            <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white hover:bg-gray-50 has-[:checked]:bg-[#fdecee]/60 cursor-pointer border border-gray-200 has-[:checked]:border-[#ec3d56] transition">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-9 h-9 rounded-xl bg-[#f3f4f6] text-[#4a4a7a] flex items-center justify-center shrink-0">
-                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <rect x="2" y="6" width="20" height="12" rx="2"></rect>
-                                            <circle cx="16" cy="12" r="2"></circle>
-                                        </svg>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <div class="text-sm font-bold text-[#0f0f3d]">E-Wallet</div>
-                                        <div class="text-xs text-[#6e7382] truncate">GoPay, OVO, DANA, ShopeePay</div>
-                                    </div>
-                                </div>
-                                <input type="radio" name="infaq-metode" value="ewallet" onchange="updateInfaqButtonState()" class="accent-[#ec3d56] w-4 h-4 shrink-0">
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Large CTA button -->
-                    <button id="btn-infaq-cta" type="button" onclick="submitInfaq()"
-                        class="btn-press w-full py-3.5 rounded-2xl bg-[#ec3d56] hover:bg-[#d82e46] text-white font-bold text-sm sm:text-base transition shadow-sm">
-                        → Lanjut ke Pembayaran
-                    </button>
-
-                    <!-- Instruksi Pembayaran QRIS / VA / E-Wallet (tampil setelah submit, status pending) -->
-                    <div id="infaq-instruction-box" class="hidden bg-white rounded-2xl border-2 border-[#ec3d56] p-5 sm:p-6 space-y-4 shadow-sm modal-pop">
-                        <div class="flex items-center justify-between gap-2">
-                            <div>
-                                <span id="infaq-inst-badge" class="inline-block px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Menunggu Pembayaran</span>
-                                <h3 class="text-base font-extrabold text-[#0f0f3d] mt-1">Selesaikan Pembayaran Infaq</h3>
-                            </div>
-                            <button type="button" onclick="document.getElementById('infaq-instruction-box').classList.add('hidden')" class="text-xs text-[#6e7382] hover:text-[#0f0f3d] font-bold">Tutup</button>
-                        </div>
-                        <div id="infaq-instruction-detail" class="space-y-3 text-xs text-[#0f0f3d]"></div>
-                    </div>
-                </div>
-
-                <!-- Kolom Kanan: Ringkasan, Penyaluran Infaq & Riwayat -->
-                <div class="lg:col-span-5 space-y-5 min-w-0">
-                    <!-- Ringkasan -->
-                    <div class="bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 space-y-4 shadow-2xs">
-                        <div>
-                            <h3 class="text-base font-extrabold text-[#0f0f3d]">Ringkasan</h3>
-                            <p class="text-xs text-[#6e7382] mt-0.5">Rincian infaq Anda</p>
-                        </div>
-                        <div class="space-y-2.5 text-xs sm:text-sm">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[#6e7382]">Nominal</span>
-                                <span id="infaq-sum-nominal" class="font-bold text-[#0f0f3d]">Rp 0</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-[#6e7382]">Metode</span>
-                                <span id="infaq-sum-metode" class="font-bold text-[#0f0f3d]">QRIS</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="text-[#6e7382]">Biaya admin</span>
-                                <span class="font-bold text-[#0f0f3d]">Rp 0</span>
-                            </div>
-                            <div class="border-t border-gray-100 pt-2.5 flex items-center justify-between">
-                                <span class="font-extrabold text-[#0f0f3d]">Total</span>
-                                <span id="infaq-sum-total" class="text-base font-extrabold text-[#ec3d56]">Rp 0</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold">
-                            <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <polyline points="16 10 11 15 8 12"></polyline>
-                            </svg>
-                            <span>Tercatat otomatis di laporan keuangan</span>
-                        </div>
-                    </div>
-
-                    <!-- Penyaluran Infaq -->
-                    <div class="bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 space-y-4 shadow-2xs">
-                        <div>
-                            <h3 class="text-base font-extrabold text-[#0f0f3d]">Penyaluran Infaq</h3>
-                            <p id="infaq-penyaluran-sub" class="text-xs text-[#6e7382] mt-0.5">Alokasi dana masjid</p>
-                        </div>
-                        <div id="infaq-penyaluran-list" class="space-y-3 text-xs"></div>
-                    </div>
-
-                    <!-- Riwayat Infaq -->
-                    <div class="bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 space-y-3 shadow-2xs">
-                        <h3 class="text-sm font-extrabold text-[#0f0f3d]">Riwayat Infaq Saya</h3>
-                        <div id="list-riwayat-infaq" class="space-y-2.5 text-sm"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION: PINJAM INVENTARIS (PERSIS FIGMA) -->
-        <section id="sec-peminjaman" class="portal-section space-y-6">
-            <div class="relative overflow-hidden rounded-[24px] px-7 py-7 text-white shadow-md" style="background: linear-gradient(135deg, #ee3f58 0%, #e6344d 100%);">
-                <div class="pointer-events-none absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10"></div>
-                <h1 class="relative z-10 text-2xl sm:text-[32px] font-extrabold tracking-tight">Pinjam Inventaris</h1>
-                <p class="relative z-10 text-xs sm:text-sm text-white/90 mt-1">Ajukan peminjaman perlengkapan masjid.</p>
-            </div>
-
-            <div id="pinjam-guest-notice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-center justify-between gap-4">
-                <p class="text-sm font-medium text-amber-900">Silakan masuk terlebih dahulu untuk mengajukan peminjaman barang masjid.</p>
-                <a href="/login" class="px-4 py-2 rounded-xl bg-[#ec3d56] text-white font-bold text-sm shrink-0">Masuk</a>
-            </div>
-
-            <div id="pinjam-auth-area" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <!-- Kolom Kiri: Daftar Barang & Pengajuan Anda -->
-                <div class="lg:col-span-7 xl:col-span-8 space-y-5 min-w-0">
-                    <div class="bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 shadow-2xs space-y-4">
-                        <div>
-                            <h2 class="text-base sm:text-lg font-extrabold text-[#0f0f3d]">Daftar Barang</h2>
-                            <p class="text-xs text-[#6e7382] mt-0.5">Pilih barang dan jumlah yang ingin dipinjam</p>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs sm:text-sm">
-                                <thead>
-                                    <tr class="bg-[#f4f5fb] text-xs font-bold text-[#4a4a7a]">
-                                        <th class="py-3 pl-4 pr-3 rounded-l-xl">Barang</th>
-                                        <th class="py-3 px-3">Kondisi</th>
-                                        <th class="py-3 px-3">Tersedia</th>
-                                        <th class="py-3 pl-3 pr-4 rounded-r-xl text-right">Jumlah</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="pinjam-barang-table" class="divide-y divide-gray-100"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Pengajuan Anda -->
-                    <div class="bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 shadow-2xs space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-base font-extrabold text-[#0f0f3d]">Pengajuan Anda</h3>
-                            <span class="text-xs font-bold text-[#ec3d56]">Riwayat terbaru</span>
-                        </div>
-                        <div id="list-peminjaman-saya" class="space-y-3 text-sm"></div>
-                    </div>
-                </div>
-
-                <!-- Kolom Kanan: Card Form Pengajuan -->
-                <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-[#ebebeb] p-5 sm:p-6 space-y-4 shadow-2xs">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-extrabold text-[#0f0f3d]">Pengajuan</h3>
-                        <p class="text-xs text-[#6e7382] mt-0.5">Lengkapi data peminjaman</p>
-                    </div>
-                    <form id="form-peminjaman" class="space-y-3.5 text-sm">
-                        <div>
-                            <label class="block text-xs font-semibold text-[#4a4a7a] mb-1">Tanggal pinjam</label>
-                            <input type="date" id="pinjam-tgl-mulai" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#ec3d56]">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-[#4a4a7a] mb-1">Rencana kembali</label>
-                            <input type="date" id="pinjam-tgl-kembali" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#ec3d56]">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-[#4a4a7a] mb-1">Keterangan</label>
-                            <textarea id="pinjam-keterangan" rows="3" placeholder="Keperluan peminjaman" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#ec3d56]"></textarea>
-                        </div>
-
-                        <div class="p-3.5 rounded-xl bg-[#fdecee] border border-[#f8cdd3] space-y-1 text-xs">
-                            <div class="font-semibold text-[#ec3d56] flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                                </svg>
-                                <span>Barang dipilih</span>
-                            </div>
-                            <div id="pinjam-selected-summary" class="font-bold text-[#0f0f3d]">Belum ada barang dipilih</div>
-                        </div>
-
-                        <button type="submit" class="btn-press w-full py-3 rounded-xl bg-[#ec3d56] hover:bg-[#d82e46] text-white font-bold text-sm shadow-xs transition">
-                            → Ajukan Peminjaman
-                        </button>
-                        <p class="text-[11px] text-[#6e7382] text-center">Pengajuan diproses pengurus maksimal 1×24 jam.</p>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION: PROFIL -->
-        <section id="sec-profil" class="portal-section space-y-6">
-            <div class="relative overflow-hidden bg-[#ec3d56] rounded-3xl px-7 py-8 text-white shadow-md flex items-center gap-4">
-                <div class="pointer-events-none absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10"></div>
-                <div id="prof-avatar-big" class="relative z-10 w-14 h-14 rounded-full bg-white text-[#ec3d56] flex items-center justify-center font-extrabold text-2xl shrink-0 shadow-sm">
-                    J
-                </div>
-                <div class="relative z-10">
-                    <h1 class="text-2xl sm:text-3xl font-extrabold">Profil Saya</h1>
-                    <p id="prof-email-label" class="text-xs sm:text-sm text-white/90 mt-0.5">Kelola data akun jamaah Anda.</p>
-                </div>
-            </div>
-            <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 sm:p-8 max-w-xl mx-auto space-y-4 shadow-2xs">
-                <form id="form-profil" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-semibold mb-1 text-[#0f0f3d]">Nama Lengkap</label>
-                        <input type="text" id="prof-name" required class="w-full px-4 py-2.5 rounded-xl border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] transition">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold mb-1 text-[#0f0f3d]">No. Telepon</label>
-                        <input type="text" id="prof-telp" class="w-full px-4 py-2.5 rounded-xl border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] transition">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold mb-1 text-[#0f0f3d]">Alamat</label>
-                        <textarea id="prof-alamat" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] transition"></textarea>
-                    </div>
-                    <div class="flex items-center justify-between pt-2">
-                        <button type="submit" class="btn-press px-6 py-2.5 rounded-xl bg-[#ec3d56] hover:bg-[#d82e46] text-white font-bold text-sm transition shadow-xs">
-                            Simpan Perubahan
-                        </button>
-                        <button type="button" onclick="logoutUser()" class="btn-press px-4 py-2 rounded-xl bg-gray-100 hover:bg-rose-50 text-[#ec3d56] font-bold text-xs transition">
-                            Keluar Akun
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </section>
+        @include('portal.sections.beranda')
+        @include('portal.sections.kegiatan')
+        @include('portal.sections.pengumuman')
+        @include('portal.sections.laporan-keuangan')
+        @include('portal.sections.berinfaq')
+        @include('portal.sections.pinjam-inventaris')
+        @include('portal.sections.profil')
     </main>
 
-    <!-- Portal Footer -->
-    <footer class="border-t border-gray-200/70 bg-white/70 mt-10">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6e7382]">
-            <span>© {{ date('Y') }} <span id="portal-footer-name" class="font-bold text-[#0f0f3d]">IMPACT Masjid</span>. Semua hak dilindungi.</span>
-            <span>Transparansi & Layanan Jamaah Masjid</span>
-        </div>
-    </footer>
+    @include('portal.partials.footer')
 
-    <!-- Modal Detail Elegan (Kegiatan & Laporan Keuangan) -->
-    <div id="portal-detail-modal" onclick="if(event.target===this) closePortalModal()" class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="modal-pop bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-gray-100">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <span id="portal-modal-badge" class="inline-block px-3 py-1 rounded-full bg-rose-50 text-[#ec3d56] text-[11px] font-bold mb-1.5">Detail</span>
-                    <h3 id="portal-modal-title" class="text-lg font-extrabold text-[#0f0f3d]">Judul</h3>
-                </div>
-                <button type="button" onclick="closePortalModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 font-bold text-sm transition">✕</button>
-            </div>
-            <div id="portal-modal-body" class="text-sm text-[#4a4a7a] space-y-2.5 leading-relaxed"></div>
-            <div class="pt-2 flex justify-end">
-                <button type="button" onclick="closePortalModal()" class="btn-press px-5 py-2 rounded-xl bg-[#0f0f3d] text-white text-xs font-bold">Tutup</button>
-            </div>
-        </div>
-    </div>
+    @include('portal.partials.modal-detail')
 </div>
 @endsection
 
@@ -875,21 +230,21 @@
         document.getElementById('jadwal-salat-pills').innerHTML = items.map((it, idx) => {
             const isNext = idx === nextIdx;
             if (isNext) {
-                return `<div class="relative bg-[#fec227] rounded-2xl px-2.5 sm:px-3.5 py-2.5 sm:py-3 text-left shadow-sm min-w-0">
-                    <span class="absolute -top-2.5 right-2 bg-[#0f0f3d] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">Berikut</span>
-                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#0f0f3d]">
+                return `<div class="relative rounded-2xl px-2.5 sm:px-3.5 py-2.5 sm:py-3 text-left shadow-md min-w-0 bg-gradient-to-br from-masjid-yellow via-[#fca638] to-[#f47a4b] ring-2 ring-white/70">
+                    <span class="absolute -top-2.5 right-2 bg-masjid-navy text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">Berikut</span>
+                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-masjid-navy">
                         ${prayerIconSvg(it.key, true)}
                         <span class="truncate">${it.label}</span>
                     </div>
-                    <div class="text-base sm:text-lg xl:text-xl font-extrabold text-[#0f0f3d] mt-1.5 tracking-tight">${it.waktu}</div>
+                    <div class="text-base sm:text-lg xl:text-xl font-extrabold text-masjid-navy mt-1.5 tracking-tight">${it.waktu}</div>
                 </div>`;
             }
-            return `<div class="bg-white rounded-2xl px-2.5 sm:px-3.5 py-2.5 sm:py-3 text-left shadow-xs hover:shadow-sm transition min-w-0">
+            return `<div class="bg-white/95 backdrop-blur-xs rounded-2xl px-2.5 sm:px-3.5 py-2.5 sm:py-3 text-left shadow-xs hover:shadow-sm transition min-w-0">
                 <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#6e7382]">
                     ${prayerIconSvg(it.key, false)}
                     <span class="truncate">${it.label}</span>
                 </div>
-                <div class="text-base sm:text-lg xl:text-xl font-extrabold text-[#0f0f3d] mt-1.5 tracking-tight">${it.waktu}</div>
+                <div class="text-base sm:text-lg xl:text-xl font-extrabold text-masjid-navy mt-1.5 tracking-tight">${it.waktu}</div>
             </div>`;
         }).join('');
 
@@ -957,16 +312,18 @@
     function renderKegiatanCardHtml(k, idx, mode = 'beranda') {
         const sched = formatKegiatanSchedule(k.tanggal_mulai);
         const tag = inferKegiatanTag(k);
-        const onClickDetail = mode === 'beranda' ? `showBerandaKegiatanDetail(${idx})` : `showKegiatanDetail(${idx})`;
+        const onClickDetail = mode === 'beranda' ? `openKegiatanDaftarModal(${idx}, 'beranda')` : `openKegiatanDaftarModal(${idx}, 'kegiatan')`;
+        const pendaftarCount = Number(k.pendaftaran_count || 0);
+        const pendaftarLabel = pendaftarCount > 0 ? `${pendaftarCount} jamaah terdaftar` : 'Terbuka untuk jamaah';
         const ctaHtml = k.tautan_pendaftaran
-            ? `<a href="${escapeHtml(k.tautan_pendaftaran)}" target="_blank" rel="noopener noreferrer" class="btn-press inline-flex items-center justify-center px-6 py-2 rounded-xl bg-[#ec3d56] hover:bg-[#d82e46] text-white text-xs font-bold shadow-2xs transition shrink-0">Daftar</a>`
-            : `<button type="button" onclick="${onClickDetail}" class="btn-press inline-flex items-center justify-center px-6 py-2 rounded-xl bg-[#ec3d56] hover:bg-[#d82e46] text-white text-xs font-bold shadow-2xs transition shrink-0">Daftar</button>`;
+            ? `<a href="${escapeHtml(k.tautan_pendaftaran)}" target="_blank" rel="noopener noreferrer" class="btn-press inline-flex items-center justify-center px-6 py-2 rounded-xl bg-[#d82e46] hover:bg-[#c42840] text-white text-xs font-bold shadow-2xs transition shrink-0">Daftar</a>`
+            : `<button type="button" onclick="${onClickDetail}" class="btn-press inline-flex items-center justify-center px-6 py-2 rounded-xl bg-[#d82e46] hover:bg-[#c42840] text-white text-xs font-bold shadow-2xs transition shrink-0">Daftar</button>`;
 
         const leftFooter = mode === 'kegiatan'
             ? `<div class="min-w-0 flex-1 pr-2">
-                    <div class="text-xs font-medium text-[#6e7382] truncate">Terbuka untuk jamaah</div>
+                    <div class="text-xs font-medium text-[#6e7382] truncate">${pendaftarLabel}</div>
                     <div class="mt-1.5 h-1.5 w-28 max-w-full rounded-full bg-gray-100 overflow-hidden">
-                        <div class="h-full w-2/3 rounded-full bg-[#ec3d56]"></div>
+                        <div class="h-full rounded-full bg-[#ec3d56]" style="width:${Math.min(100, Math.max(18, pendaftarCount * 15))}%"></div>
                     </div>
                </div>`
             : `<div class="flex items-center gap-2 min-w-0">
@@ -981,21 +338,21 @@
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-3.33 0-6 1.56-6 3.5V19h12v-1.5c0-1.94-2.67-3.5-6-3.5Z"/></svg>
                         </span>
                     </div>
-                    <span class="text-xs text-[#6e7382] truncate">Terbuka untuk jamaah</span>
+                    <span class="text-xs text-[#6e7382] truncate">${pendaftarLabel}</span>
                </div>`;
 
         return `
-            <div class="card-lift bg-white rounded-2xl border border-[#ebebeb] p-4 flex flex-col justify-between fade-up shadow-2xs" style="animation-delay:${idx * 0.06}s">
+            <div class="card-lift glass rounded-3xl p-4 flex flex-col justify-between fade-up" style="animation-delay:${idx * 0.06}s">
                 <div>
-                    <div class="relative w-full h-36 rounded-xl bg-[#e5e7eb] overflow-hidden mb-3.5">
-                        ${k.gambar ? `<img src="/storage/${escapeHtml(k.gambar)}" alt="${escapeHtml(k.nama_kegiatan)}" class="w-full h-full object-cover">` : ''}
-                        <span class="absolute top-3 left-3 bg-white text-[#ec3d56] text-[11px] font-bold px-3 py-0.5 rounded-full shadow-2xs">${tag}</span>
+                    <div class="relative w-full h-36 rounded-2xl bg-[#e5e7eb] overflow-hidden mb-3.5">
+                        ${k.gambar ? `<img src="/storage/${escapeHtml(k.gambar)}" alt="Foto kegiatan ${escapeHtml(k.nama_kegiatan)}" class="w-full h-full object-cover">` : ''}
+                        <span class="absolute top-3 left-3 bg-white text-[#d82e46] text-[11px] font-bold px-3 py-0.5 rounded-full shadow-2xs">${tag}</span>
                         <div class="absolute top-3 right-3 bg-white rounded-xl w-11 py-1.5 text-center shadow-xs leading-tight">
-                            <div class="text-sm font-extrabold text-[#0f0f3d]">${sched.day}</div>
+                            <div class="text-sm font-extrabold text-masjid-navy">${sched.day}</div>
                             <div class="text-[10px] font-medium text-[#6e7382]">${sched.month}</div>
                         </div>
                     </div>
-                    <h3 class="font-extrabold text-[15px] text-[#0f0f3d] leading-snug">${escapeHtml(k.nama_kegiatan)}</h3>
+                    <h3 class="font-extrabold text-[15px] text-masjid-navy leading-snug">${escapeHtml(k.nama_kegiatan)}</h3>
                     <div class="mt-2 space-y-1 text-xs text-[#6e7382]">
                         <div class="flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5 text-[#9ca3af] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1188,18 +545,81 @@
     window._transCache = [];
 
     function showKegiatanDetail(idx) {
-        const k = window._kegiatanCache[idx];
+        openKegiatanDaftarModal(idx, 'kegiatan');
+    }
+
+    function openKegiatanDaftarModal(idx, mode = 'kegiatan') {
+        const list = mode === 'beranda' ? window._berandaKegiatanCache : window._kegiatanCache;
+        const k = list?.[idx];
         if (!k) return;
-        const body = document.createElement('div');
-        const meta = document.createElement('div');
-        meta.className = 'text-xs font-semibold text-[#ec3d56]';
-        meta.textContent = `${formatTanggal(k.tanggal_mulai)} • ${k.lokasi}`;
-        const desc = document.createElement('p');
-        desc.className = 'mt-2 whitespace-pre-line';
-        desc.textContent = k.deskripsi || 'Tidak ada deskripsi tambahan.';
-        body.appendChild(meta);
-        body.appendChild(desc);
-        openPortalModal('Kegiatan Masjid', k.nama_kegiatan, body.innerHTML);
+
+        let currentUser = {};
+        try { currentUser = JSON.parse(localStorage.getItem('masjid_user') || '{}'); } catch (_) {}
+
+        const countText = `${Number(k.pendaftaran_count || 0)} jamaah terdaftar`;
+        const html = `
+            <div class="space-y-4 text-xs sm:text-sm">
+                <div class="rounded-2xl bg-rose-50/70 border border-rose-100 p-3.5 space-y-1">
+                    <div class="font-bold text-[#d82e46] text-xs">${formatTanggal(k.tanggal_mulai)} • ${escapeHtml(k.lokasi)}</div>
+                    <p class="text-xs text-[#4a4a7a] whitespace-pre-line">${escapeHtml(k.deskripsi || 'Terbuka untuk seluruh jamaah.')}</p>
+                    <div class="pt-1 text-[11px] font-semibold text-[#6e7382]">${countText}</div>
+                </div>
+                <form id="form-daftar-kegiatan" onsubmit="submitDaftarKegiatan(event, ${k.id})" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-masjid-navy mb-1">Nama Lengkap *</label>
+                        <input type="text" id="dk-nama" required value="${escapeHtml(currentUser.name || '')}" placeholder="Nama peserta"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#fec227]">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-masjid-navy mb-1">No. Telepon / WA *</label>
+                            <input type="text" id="dk-telp" required value="${escapeHtml(currentUser.no_telepon || '')}" placeholder="0812..."
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#fec227]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-masjid-navy mb-1">Email (opsional)</label>
+                            <input type="email" id="dk-email" value="${escapeHtml(currentUser.email || '')}" placeholder="email@contoh.com"
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#fec227]">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-masjid-navy mb-1">Catatan (opsional)</label>
+                        <textarea id="dk-catatan" rows="2" placeholder="Contoh: hadir bersama keluarga (2 orang)"
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#fec227]"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button type="button" onclick="closePortalModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-masjid-navy font-bold text-xs transition">Batal</button>
+                        <button type="submit" id="dk-submit-btn" class="btn-press px-5 py-2 rounded-xl bg-[#d82e46] hover:bg-[#c42840] text-white font-bold text-xs shadow-xs transition">Kirim Pendaftaran</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        openPortalModal(inferKegiatanTag(k), k.nama_kegiatan, html);
+    }
+
+    async function submitDaftarKegiatan(e, kegiatanId) {
+        e.preventDefault();
+        const btn = document.getElementById('dk-submit-btn');
+        if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
+        try {
+            const payload = {
+                nama_peserta: document.getElementById('dk-nama').value,
+                no_telepon: document.getElementById('dk-telp').value,
+                email: document.getElementById('dk-email').value || null,
+                catatan: document.getElementById('dk-catatan').value || null,
+            };
+            const res = await apiFetch(`/kegiatan/${kegiatanId}/daftar`, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+            });
+            showToast(res.message || 'Pendaftaran kegiatan berhasil dikirim!');
+            closePortalModal();
+            if (typeof loadBeranda === 'function') loadBeranda();
+            if (typeof loadKegiatan === 'function') loadKegiatan();
+        } catch (err) {
+            showToast(err.message || 'Gagal mendaftar kegiatan.', 'error');
+            if (btn) { btn.disabled = false; btn.textContent = 'Kirim Pendaftaran'; }
+        }
     }
 
     function showTransparansiDetail(idx) {
@@ -1643,6 +1063,8 @@
             apiFetch('/transparansi-keuangan').catch(() => ({ data: {} })),
         ]);
         const list = riwayatRes.data?.data || [];
+        const MIDTRANS_SNAP_JS = @json(config('services.midtrans.snap_js_url'));
+        const MIDTRANS_CLIENT_KEY = @json(config('services.midtrans.client_key'));
         document.getElementById('list-riwayat-infaq').innerHTML = list.length ? list.map(i => `
             <div class="p-3.5 rounded-2xl bg-[#f6f7fa] flex justify-between items-center gap-3">
                 <div class="min-w-0">
@@ -1650,9 +1072,12 @@
                     <div class="text-xs text-[#6e7382] truncate">${escapeHtml(i.kode_pembayaran)} • ${escapeHtml(i.metode_pembayaran.toUpperCase())}</div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    ${i.status === 'pending'
-                        ? `<button type="button" onclick="konfirmasiInfaq(${i.id})" class="px-2.5 py-1 rounded-lg bg-[#ec3d56] text-white text-[11px] font-bold hover:bg-[#d82e46] transition">Konfirmasi</button>`
-                        : ''
+                    ${i.status === 'pending' && i.snap_token
+                        ? `<button type="button" onclick='payWithMidtransSnap(${i.id}, ${JSON.stringify(i.snap_token)}, MIDTRANS_SNAP_JS, MIDTRANS_CLIENT_KEY, ${JSON.stringify(i.redirect_url || "")})' class="px-2.5 py-1 rounded-lg bg-[#4e4b9f] text-white text-[11px] font-bold hover:bg-[#3f3c85] transition">Bayar</button>
+                           <button type="button" onclick="konfirmasiInfaq(${i.id})" class="px-2.5 py-1 rounded-lg bg-slate-200 text-[#0f0f3d] text-[11px] font-bold hover:bg-slate-300 transition">Cek</button>`
+                        : (i.status === 'pending'
+                            ? `<button type="button" onclick="konfirmasiInfaq(${i.id})" class="px-2.5 py-1 rounded-lg bg-[#ec3d56] text-white text-[11px] font-bold hover:bg-[#d82e46] transition">Konfirmasi</button>`
+                            : '')
                     }
                     <span class="text-xs font-bold px-2.5 py-1 rounded-full capitalize ${i.status === 'berhasil' ? 'bg-emerald-100 text-emerald-700' : (i.status === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700')}">
                         ${escapeHtml(i.status)}
@@ -1685,6 +1110,51 @@
         }
     }
 
+    function loadMidtransSnapJs(snapJsUrl, clientKey) {
+        return new Promise((resolve, reject) => {
+            if (window.snap) return resolve(window.snap);
+            const existing = document.querySelector('script[data-midtrans-snap]');
+            if (existing) {
+                existing.addEventListener('load', () => resolve(window.snap));
+                existing.addEventListener('error', reject);
+                return;
+            }
+            const script = document.createElement('script');
+            script.src = snapJsUrl || 'https://app.sandbox.midtrans.com/snap/snap.js';
+            if (clientKey) script.setAttribute('data-client-key', clientKey);
+            script.setAttribute('data-midtrans-snap', '1');
+            script.onload = () => resolve(window.snap);
+            script.onerror = () => reject(new Error('Gagal memuat Midtrans Snap.'));
+            document.head.appendChild(script);
+        });
+    }
+
+    async function payWithMidtransSnap(infaqId, snapToken, snapJsUrl, clientKey, redirectUrl) {
+        try {
+            const snap = await loadMidtransSnapJs(snapJsUrl, clientKey);
+            snap.pay(snapToken, {
+                onSuccess: async function () {
+                    await konfirmasiInfaq(infaqId);
+                },
+                onPending: function () {
+                    showToast('Transaksi menunggu pembayaran. Anda dapat menyelesaikannya melalui Midtrans.', 'warning');
+                },
+                onError: function () {
+                    showToast('Pembayaran gagal atau dibatalkan.', 'error');
+                },
+                onClose: function () {
+                    showToast('Popup Midtrans ditutup. Klik "Bayar via Midtrans" untuk melanjutkan.', 'warning');
+                }
+            });
+        } catch (err) {
+            if (redirectUrl) {
+                window.open(redirectUrl, '_blank', 'noopener,noreferrer');
+            } else {
+                showToast(err.message || 'Gagal membuka Midtrans Snap.', 'error');
+            }
+        }
+    }
+
     async function submitInfaq() {
         const user = getAuthUser();
         if (!user) { showToast('Silakan masuk terlebih dahulu.', 'error'); return; }
@@ -1707,6 +1177,34 @@
 
             badge.className = 'inline-block px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold';
             badge.textContent = 'Menunggu Pembayaran';
+
+            if (instWrap.gateway === 'midtrans' && instWrap.snap_token) {
+                detail.innerHTML = `
+                    <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-2 text-xs">
+                        <div class="font-bold text-[#0f0f3d] text-sm">Pembayaran Aman via Midtrans</div>
+                        <p class="text-[#4a4a7a]">Klik tombol di bawah untuk membuka popup pembayaran Midtrans (QRIS, Virtual Account, atau E-Wallet).</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-gray-50 text-xs">
+                        <div><span class="text-[#6e7382] block">Kode Pembayaran</span><b class="text-[#0f0f3d]">${escapeHtml(infaq.kode_pembayaran)}</b></div>
+                        <div><span class="text-[#6e7382] block">Total Bayar</span><b class="text-[#ec3d56]">${formatRupiah(infaq.jumlah)}</b></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" onclick='payWithMidtransSnap(${infaq.id}, ${JSON.stringify(instWrap.snap_token)}, ${JSON.stringify(instWrap.snap_js_url || "")}, ${JSON.stringify(instWrap.client_key || "")}, ${JSON.stringify(instWrap.redirect_url || "")})'
+                            class="btn-press w-full py-3 rounded-xl bg-[#4e4b9f] hover:bg-[#3f3c85] text-white font-bold text-xs sm:text-sm transition shadow-xs">
+                            Bayar via Midtrans
+                        </button>
+                        <button type="button" onclick="konfirmasiInfaq(${infaq.id})"
+                            class="btn-press w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shadow-xs">
+                            Cek / Konfirmasi Selesai
+                        </button>
+                    </div>
+                `;
+                box.classList.remove('hidden');
+                box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                loadInfaqSection();
+                payWithMidtransSnap(infaq.id, instWrap.snap_token, instWrap.snap_js_url, instWrap.client_key, instWrap.redirect_url);
+                return;
+            }
 
             let methodHtml = '';
             if (inst.tipe === 'QRIS') {
@@ -1758,6 +1256,11 @@
         try {
             const res = await apiFetch(`/infaq/${id}/konfirmasi`, { method: 'POST' });
             const infaq = res.data.infaq;
+            if (res.data?.payment_status === 'pending') {
+                showToast(res.message || 'Pembayaran masih menunggu penyelesaian di Midtrans.', 'warning');
+                loadInfaqSection();
+                return;
+            }
             const box = document.getElementById('infaq-instruction-box');
             const badge = document.getElementById('infaq-inst-badge');
             const detail = document.getElementById('infaq-instruction-detail');

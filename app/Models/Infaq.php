@@ -18,6 +18,8 @@ class Infaq extends Model
         'jumlah',
         'metode_pembayaran',
         'kode_pembayaran',
+        'snap_token',
+        'redirect_url',
         'status',
         'tanggal_infaq',
     ];

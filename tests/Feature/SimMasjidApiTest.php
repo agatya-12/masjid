@@ -87,6 +87,11 @@ class SimMasjidApiTest extends TestCase
 
     public function test_alur_infaq_online_callback_dan_riwayat(): void
     {
+        config([
+            'services.payment_gateway.driver' => 'placeholder',
+            'services.midtrans.server_key' => '',
+        ]);
+
         $create = $this->actingAs($this->jamaah)
             ->postJson('/api/infaq', [
                 'jumlah' => 50000,
@@ -412,5 +417,119 @@ class SimMasjidApiTest extends TestCase
         $this->get("/storage/{$pengPath}")
             ->assertOk()
             ->assertHeader('Content-Type', 'image/png');
+    }
+
+    public function test_pendaftaran_kegiatan_user_dan_daftar_peserta_admin(): void
+    {
+        $kegiatan = \App\Models\Kegiatan::create([
+            'user_id' => $this->admin->id,
+            'nama_kegiatan' => 'Kajian Pemuda Masjid',
+            'deskripsi' => 'Kajian rutin malam Ahad',
+            'tanggal_mulai' => now()->addDays(2),
+            'tanggal_selesai' => now()->addDays(2)->addHours(2),
+            'lokasi' => 'Ruang Utama Masjid',
+            'status' => 'publikasi',
+        ]);
+
+        // User mendaftar kegiatan
+        $daftarRes = $this->actingAs($this->jamaah)
+            ->postJson("/api/kegiatan/{$kegiatan->id}/daftar", [
+                'nama_peserta' => 'Ahmad Jamaah',
+                'no_telepon' => '081234567890',
+                'email' => 'ahmad@masjid.test',
+                'catatan' => 'Hadir bersama 1 teman',
+            ])
+            ->assertCreated();
+
+        $pendaftaranId = $daftarRes->json('data.id');
+
+        // Pendaftaran ganda dengan nomor/akun sama ditolak
+        $this->actingAs($this->jamaah)
+            ->postJson("/api/kegiatan/{$kegiatan->id}/daftar", [
+                'nama_peserta' => 'Ahmad Jamaah',
+                'no_telepon' => '081234567890',
+            ])
+            ->assertStatus(422);
+
+        // Public index menampilkan jumlah pendaftar
+        $this->getJson('/api/kegiatan')
+            ->assertOk()
+            ->assertJsonPath('data.data.0.pendaftaran_count', 1);
+
+        // Admin melihat daftar pendaftar kegiatan
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson("/api/admin/kegiatan/{$kegiatan->id}/pendaftar")
+            ->assertOk()
+            ->assertJsonCount(1, 'data.pendaftar')
+            ->assertJsonPath('data.pendaftar.0.nama_peserta', 'Ahmad Jamaah');
+
+        // Admin menghapus pendaftar
+        $this->actingAs($this->admin, 'sanctum')
+            ->deleteJson("/api/admin/pendaftaran-kegiatan/{$pendaftaranId}")
+            ->assertOk();
+
+        $this->actingAs($this->admin, 'sanctum')
+            ->getJson("/api/admin/kegiatan/{$kegiatan->id}/pendaftar")
+            ->assertOk()
+            ->assertJsonCount(0, 'data.pendaftar');
+    }
+
+    public function test_infaq_midtrans_snap_dan_webhook_callback(): void
+    {
+        config([
+            'services.payment_gateway.driver' => 'midtrans',
+            'services.midtrans.server_key' => 'SB-Mid-server-test-key',
+            'services.midtrans.client_key' => 'SB-Mid-client-test-key',
+            'services.midtrans.snap_url' => 'https://app.sandbox.midtrans.com/snap/v1/transactions',
+            'services.midtrans.snap_js_url' => 'https://app.sandbox.midtrans.com/snap/snap.js',
+        ]);
+
+        Http::fake([
+            'app.sandbox.midtrans.com/*' => Http::response([
+                'token' => 'snap-token-12345',
+                'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-token-12345',
+            ], 201),
+            'api.sandbox.midtrans.com/v2/*' => Http::response([
+                'transaction_status' => 'pending',
+                'fraud_status' => 'accept',
+            ], 200),
+        ]);
+
+        $res = $this->actingAs($this->jamaah)
+            ->postJson('/api/infaq', [
+                'jumlah' => 75000,
+                'metode_pembayaran' => 'qris',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.infaq.snap_token', 'snap-token-12345')
+            ->assertJsonPath('data.instruksi_pembayaran.gateway', 'midtrans')
+            ->assertJsonPath('data.instruksi_pembayaran.snap_token', 'snap-token-12345');
+
+        $infaqId = $res->json('data.infaq.id');
+        $kode = $res->json('data.infaq.kode_pembayaran');
+
+        // Jika status di Midtrans masih pending, konfirmasi tidak boleh menandai berhasil
+        $this->actingAs($this->jamaah)
+            ->postJson("/api/infaq/{$infaqId}/konfirmasi")
+            ->assertOk()
+            ->assertJsonPath('data.payment_status', 'pending')
+            ->assertJsonPath('data.infaq.status', 'pending');
+        $grossAmount = '75000.00';
+        $statusCode = '200';
+        $signatureKey = hash('sha512', $kode . $statusCode . $grossAmount . 'SB-Mid-server-test-key');
+
+        $this->postJson('/api/infaq/callback', [
+            'order_id' => $kode,
+            'status_code' => $statusCode,
+            'gross_amount' => $grossAmount,
+            'transaction_status' => 'settlement',
+            'signature_key' => $signatureKey,
+        ])->assertOk()
+            ->assertJsonPath('data.status', 'berhasil');
+
+        $this->assertDatabaseHas('infaq', [
+            'kode_pembayaran' => $kode,
+            'status' => 'berhasil',
+        ]);
     }
 }

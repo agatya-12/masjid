@@ -31,8 +31,48 @@
         }
     </script>
     <style>
+        :root {
+            --masjid-yellow: #fec227;
+            --masjid-yellow-dark: #e6a600;
+            --masjid-indigo: #4e4b9f;
+            --masjid-coral: #ec3d56;
+            --masjid-coral-aa: #d82e46;
+            --masjid-coral-aa-hover: #c42840;
+            --masjid-navy: #0f0f3d;
+            --masjid-muted: #4a4a7a;
+            --masjid-bg: #f6f7fa;
+            --shadow-soft: 0 4px 20px -2px rgba(15, 15, 61, 0.06), 0 2px 6px -1px rgba(15, 15, 61, 0.03);
+            --shadow-card: 0 10px 30px -6px rgba(15, 15, 61, 0.08), 0 4px 12px -4px rgba(15, 15, 61, 0.04);
+            --shadow-elevated: 0 18px 40px -10px rgba(15, 15, 61, 0.14), 0 6px 16px -4px rgba(15, 15, 61, 0.06);
+        }
+
         html { scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* ── Global Focus Visible (A11y) ── */
+        :focus-visible {
+            outline: 2px solid var(--masjid-indigo);
+            outline-offset: 2px;
+        }
+
+        /* ── Motif Geometris Islami (Bintang 8 Sudut Halus) ── */
+        .pattern-islami {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%234e4b9f' stroke-opacity='0.06' stroke-width='1'%3E%3Crect x='18' y='18' width='28' height='28' rx='2'/%3E%3Crect x='18' y='18' width='28' height='28' rx='2' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 64px 64px;
+        }
+        .pattern-islami-light {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%23ffffff' stroke-opacity='0.08' stroke-width='1'%3E%3Crect x='18' y='18' width='28' height='28' rx='2'/%3E%3Crect x='18' y='18' width='28' height='28' rx='2' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 64px 64px;
+        }
+
+        /* ── Glassmorphism Ringan ── */
+        .glass {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: var(--shadow-soft);
+        }
 
         /* ── Custom Scrollbar ── */
         ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -101,8 +141,8 @@
             transition: transform 0.22s ease, box-shadow 0.22s ease;
         }
         .card-lift:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 32px rgba(15,15,61,0.1);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card);
         }
 
         /* ── Button press ── */
@@ -136,10 +176,20 @@
 
         /* ── Number count-up (admin stats) ── */
         .count-ready { transition: all 0.6s ease; }
+
+        /* ── Reduced Motion (A11y) ── */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
     @stack('styles')
 </head>
-<body class="bg-masjid-bg text-masjid-navy antialiased min-h-screen">
+<body class="bg-masjid-bg text-masjid-navy antialiased min-h-screen overflow-x-hidden">
     @yield('content')
 
     <!-- Global Toast Notification -->

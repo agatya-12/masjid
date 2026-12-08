@@ -30,6 +30,7 @@ Route::post('/infaq/callback', [InfaqController::class, 'callback']);
 // Informasi publik untuk Jamaah / Pengunjung (AD 6, 7, 9, 14, 16)
 Route::get('/kegiatan', [KegiatanController::class, 'publicIndex']);
 Route::get('/kegiatan/{id}', [KegiatanController::class, 'publicShow']);
+Route::post('/kegiatan/{id}/daftar', [KegiatanController::class, 'daftar']);
 
 Route::get('/pengumuman', [PengumumanController::class, 'publicIndex']);
 Route::get('/pengumuman/{id}', [PengumumanController::class, 'publicShow']);
@@ -103,6 +104,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/kegiatan/{id}', [KegiatanController::class, 'update']);
         Route::patch('/kegiatan/{id}', [KegiatanController::class, 'update']);
         Route::delete('/kegiatan/{id}', [KegiatanController::class, 'destroy']);
+        Route::get('/kegiatan/{id}/pendaftar', [KegiatanController::class, 'pendaftarIndex']);
+        Route::delete('/pendaftaran-kegiatan/{id}', [KegiatanController::class, 'pendaftarDestroy']);
 
         // Pengumuman (AD 17)
         Route::get('/pengumuman', [PengumumanController::class, 'adminIndex']);
