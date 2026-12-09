@@ -8,6 +8,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -64,11 +66,26 @@ class AuthController extends BaseApiController
             'password' => ['required', 'string'],
         ]);
 
+        $throttleKey = 'login:' . Str::transliterate(Str::lower($validated['email']) . '|' . $request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return $this->errorResponse(
+                "Terlalu banyak percobaan login. Silakan coba kembali dalam {$seconds} detik.",
+                429
+            );
+        }
+
         $user = User::where('email', $validated['email'])->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
+            RateLimiter::hit($throttleKey, 60);
+
             return $this->errorResponse('Email atau password salah.', 401);
         }
+
+        RateLimiter::clear($throttleKey);
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
