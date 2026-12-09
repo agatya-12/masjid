@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -103,7 +104,10 @@ class AuthController extends BaseApiController
      */
     public function profile(Request $request): JsonResponse
     {
-        return $this->successResponse($request->user(), 'Data profil berhasil diambil.');
+        $user = $request->user();
+        Gate::forUser($user)->authorize('view', $user);
+
+        return $this->successResponse($user, 'Data profil berhasil diambil.');
     }
 
     /**
@@ -112,6 +116,7 @@ class AuthController extends BaseApiController
     public function updateProfile(Request $request): JsonResponse
     {
         $user = $request->user();
+        Gate::forUser($user)->authorize('update', $user);
 
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],

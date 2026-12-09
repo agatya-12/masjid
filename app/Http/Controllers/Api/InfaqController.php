@@ -10,6 +10,7 @@ use App\Services\PaymentGatewayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -66,10 +67,12 @@ class InfaqController extends BaseApiController
      */
     public function konfirmasi(Request $request, int $id, PaymentGatewayService $paymentGateway): JsonResponse
     {
-        $existing = Infaq::where('user_id', $request->user()->id)->find($id);
+        $existing = Infaq::find($id);
         if (! $existing) {
             return $this->errorResponse('Data infaq tidak ditemukan.', 404);
         }
+
+        Gate::forUser($request->user())->authorize('confirm', $existing);
 
         if ($existing->status === 'berhasil') {
             return $this->successResponse(['infaq' => $existing], 'Alhamdulillah, pembayaran infaq Anda berhasil dikonfirmasi.');
@@ -292,11 +295,13 @@ class InfaqController extends BaseApiController
      */
     public function detail(Request $request, int $id): JsonResponse
     {
-        $infaq = Infaq::where('user_id', $request->user()->id)->find($id);
+        $infaq = Infaq::find($id);
 
         if (! $infaq) {
             return $this->errorResponse('Data infaq tidak ditemukan.', 404);
         }
+
+        Gate::forUser($request->user())->authorize('view', $infaq);
 
         return $this->successResponse([
             'id' => $infaq->id,
@@ -314,6 +319,8 @@ class InfaqController extends BaseApiController
      */
     public function adminIndex(Request $request): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('viewAny', Infaq::class);
+
         $query = Infaq::with('user:id,name,email')->orderByDesc('tanggal_infaq');
 
         if ($request->filled('status') && in_array($request->string('status')->toString(), ['pending', 'berhasil', 'gagal', 'kedaluwarsa'], true)) {

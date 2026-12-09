@@ -9,6 +9,7 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class PeminjamanController extends BaseApiController
@@ -41,24 +42,8 @@ class PeminjamanController extends BaseApiController
         ]);
 
         // Validasi ketersediaan barang & izin pinjam (tanpa mengurangi stok)
-        $inventarisMap = Inventaris::whereIn('id', collect($validated['items'])->pluck('inventaris_id'))
-            ->get()
-            ->keyBy('id');
-
-        foreach ($validated['items'] as $item) {
-            $barang = $inventarisMap->get($item['inventaris_id']);
-            if (! $barang || ! $barang->dapat_dipinjam) {
-                return $this->errorResponse(
-                    "Barang '{$barang?->nama_barang}' tidak dapat dipinjam.",
-                    422
-                );
-            }
-            if ($barang->jumlah_tersedia < $item['jumlah']) {
-                return $this->errorResponse(
-                    "Stok '{$barang->nama_barang}' tidak mencukupi (tersedia: {$barang->jumlah_tersedia}).",
-                    422
-                );
-            }
+        if ($errorResponse = $this->validateItemsAvailability($validated['items'])) {
+            return $errorResponse;
         }
 
         $peminjaman = DB::transaction(function () use ($request, $validated) {
@@ -88,10 +73,166 @@ class PeminjamanController extends BaseApiController
     }
 
     /**
+     * AD 10: Jamaah melihat detail pengajuan peminjaman miliknya sendiri.
+     */
+    public function jamaahShow(Request $request, int $id): JsonResponse
+    {
+        $peminjaman = Peminjaman::with('detailPeminjaman.inventaris')->find($id);
+        if (! $peminjaman) {
+            return $this->errorResponse('Data peminjaman tidak ditemukan.', 404);
+        }
+
+        Gate::forUser($request->user())->authorize('view', $peminjaman);
+
+        return $this->successResponse($peminjaman, 'Detail pengajuan peminjaman berhasil diambil.');
+    }
+
+    /**
+     * AD 10: Jamaah mengubah pengajuan peminjaman miliknya sendiri (hanya saat status menunggu).
+     */
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $peminjaman = Peminjaman::with('detailPeminjaman')->find($id);
+        if (! $peminjaman) {
+            return $this->errorResponse('Data peminjaman tidak ditemukan.', 404);
+        }
+
+        Gate::forUser($request->user())->authorize('update', $peminjaman);
+
+        if ($peminjaman->status !== 'menunggu') {
+            return $this->errorResponse('Hanya pengajuan berstatus menunggu yang dapat diubah.', 422);
+        }
+
+        $validated = $request->validate([
+            'tanggal_pinjam' => ['sometimes', 'required', 'date', 'after_or_equal:today'],
+            'tanggal_rencana_kembali' => ['sometimes', 'required', 'date'],
+            'keterangan' => ['nullable', 'string'],
+            'items' => ['sometimes', 'required', 'array', 'min:1'],
+            'items.*.inventaris_id' => ['required_with:items', 'integer', 'distinct', 'exists:inventaris,id'],
+            'items.*.jumlah' => ['required_with:items', 'integer', 'min:1'],
+        ]);
+
+        $tanggalPinjam = $validated['tanggal_pinjam'] ?? $peminjaman->tanggal_pinjam->toDateString();
+        $tanggalKembali = $validated['tanggal_rencana_kembali'] ?? $peminjaman->tanggal_rencana_kembali->toDateString();
+        if (strtotime($tanggalKembali) < strtotime($tanggalPinjam)) {
+            return $this->errorResponse('Tanggal rencana kembali harus sama atau setelah tanggal pinjam.', 422);
+        }
+
+        if (isset($validated['items'])) {
+            if ($errorResponse = $this->validateItemsAvailability($validated['items'])) {
+                return $errorResponse;
+            }
+        }
+
+        $updated = DB::transaction(function () use ($peminjaman, $validated, $tanggalPinjam, $tanggalKembali) {
+            $locked = Peminjaman::where('id', $peminjaman->id)->lockForUpdate()->first();
+            if (! $locked || $locked->status !== 'menunggu') {
+                return null;
+            }
+
+            $locked->update([
+                'tanggal_pinjam' => $tanggalPinjam,
+                'tanggal_rencana_kembali' => $tanggalKembali,
+                'keterangan' => array_key_exists('keterangan', $validated)
+                    ? $validated['keterangan']
+                    : $locked->keterangan,
+            ]);
+
+            if (isset($validated['items'])) {
+                $locked->detailPeminjaman()->delete();
+                foreach ($validated['items'] as $item) {
+                    DetailPeminjaman::create([
+                        'peminjaman_id' => $locked->id,
+                        'inventaris_id' => $item['inventaris_id'],
+                        'jumlah' => $item['jumlah'],
+                    ]);
+                }
+            }
+
+            return $locked->fresh('detailPeminjaman.inventaris');
+        });
+
+        if (! $updated) {
+            return $this->errorResponse('Hanya pengajuan berstatus menunggu yang dapat diubah.', 422);
+        }
+
+        ActivityLogger::log($request->user()->id, 'Memperbarui pengajuan peminjaman inventaris', 'peminjaman', $peminjaman->id);
+
+        return $this->successResponse($updated, 'Pengajuan peminjaman berhasil diperbarui.');
+    }
+
+    /**
+     * AD 10: Jamaah membatalkan/menghapus pengajuan peminjaman miliknya sendiri (hanya saat status menunggu).
+     */
+    public function destroy(Request $request, int $id): JsonResponse
+    {
+        $peminjaman = Peminjaman::find($id);
+        if (! $peminjaman) {
+            return $this->errorResponse('Data peminjaman tidak ditemukan.', 404);
+        }
+
+        Gate::forUser($request->user())->authorize('delete', $peminjaman);
+
+        if ($peminjaman->status !== 'menunggu') {
+            return $this->errorResponse('Hanya pengajuan berstatus menunggu yang dapat dibatalkan.', 422);
+        }
+
+        $deleted = DB::transaction(function () use ($peminjaman) {
+            $locked = Peminjaman::where('id', $peminjaman->id)->lockForUpdate()->first();
+            if (! $locked || $locked->status !== 'menunggu') {
+                return false;
+            }
+
+            $locked->detailPeminjaman()->delete();
+            $locked->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return $this->errorResponse('Hanya pengajuan berstatus menunggu yang dapat dibatalkan.', 422);
+        }
+
+        ActivityLogger::log($request->user()->id, 'Membatalkan pengajuan peminjaman inventaris', 'peminjaman', $id);
+
+        return $this->successResponse(null, 'Pengajuan peminjaman berhasil dibatalkan.');
+    }
+
+    /**
+     * Validasi ketersediaan stok & izin pinjam barang inventaris.
+     */
+    private function validateItemsAvailability(array $items): ?JsonResponse
+    {
+        $inventarisMap = Inventaris::whereIn('id', collect($items)->pluck('inventaris_id'))
+            ->get()
+            ->keyBy('id');
+
+        foreach ($items as $item) {
+            $barang = $inventarisMap->get($item['inventaris_id']);
+            if (! $barang || ! $barang->dapat_dipinjam) {
+                return $this->errorResponse(
+                    "Barang '{$barang?->nama_barang}' tidak dapat dipinjam.",
+                    422
+                );
+            }
+            if ($barang->jumlah_tersedia < $item['jumlah']) {
+                return $this->errorResponse(
+                    "Stok '{$barang->nama_barang}' tidak mencukupi (tersedia: {$barang->jumlah_tersedia}).",
+                    422
+                );
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * AD 11 & AD 12: Admin melihat daftar peminjaman (bisa filter status).
      */
     public function adminIndex(Request $request): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('viewAny', Peminjaman::class);
+
         $query = Peminjaman::with(['peminjam:id,name,email,no_telepon', 'detailPeminjaman.inventaris'])
             ->orderByDesc('tanggal_pengajuan');
 
@@ -108,7 +249,7 @@ class PeminjamanController extends BaseApiController
     /**
      * AD 11 & AD 12: Admin melihat detail peminjaman.
      */
-    public function adminShow(int $id): JsonResponse
+    public function adminShow(Request $request, int $id): JsonResponse
     {
         $peminjaman = Peminjaman::with([
             'peminjam:id,name,email,no_telepon,alamat',
@@ -121,6 +262,8 @@ class PeminjamanController extends BaseApiController
             return $this->errorResponse('Data peminjaman tidak ditemukan.', 404);
         }
 
+        Gate::forUser($request->user())->authorize('view', $peminjaman);
+
         return $this->successResponse($peminjaman, 'Detail peminjaman berhasil diambil.');
     }
 
@@ -129,6 +272,8 @@ class PeminjamanController extends BaseApiController
      */
     public function tolak(Request $request, int $id): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('manage', Peminjaman::class);
+
         $peminjaman = Peminjaman::find($id);
         if (! $peminjaman) {
             return $this->errorResponse('Data peminjaman tidak ditemukan.', 404);
@@ -164,6 +309,8 @@ class PeminjamanController extends BaseApiController
      */
     public function setujui(Request $request, int $id): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('manage', Peminjaman::class);
+
         $result = DB::transaction(function () use ($request, $id) {
             $peminjaman = Peminjaman::with('detailPeminjaman')
                 ->where('id', $id)
@@ -240,6 +387,8 @@ class PeminjamanController extends BaseApiController
      */
     public function serahkan(Request $request, int $id): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('manage', Peminjaman::class);
+
         $peminjaman = Peminjaman::find($id);
         if (! $peminjaman) {
             return $this->errorResponse('Data peminjaman tidak ditemukan.', 404);
@@ -265,6 +414,8 @@ class PeminjamanController extends BaseApiController
      */
     public function kembalikan(Request $request, int $id): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('manage', Peminjaman::class);
+
         $validated = $request->validate([
             'tanggal_pengembalian' => ['nullable', 'date'],
             'items' => ['required', 'array', 'min:1'],

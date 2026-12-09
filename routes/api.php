@@ -64,6 +64,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Peminjaman Inventaris oleh Jamaah (AD 10)
     Route::get('/peminjaman', [PeminjamanController::class, 'jamaahIndex']);
     Route::post('/peminjaman', [PeminjamanController::class, 'store']);
+    Route::get('/peminjaman/{id}', [PeminjamanController::class, 'jamaahShow']);
+    Route::put('/peminjaman/{id}', [PeminjamanController::class, 'update']);
+    Route::patch('/peminjaman/{id}', [PeminjamanController::class, 'update']);
+    Route::delete('/peminjaman/{id}', [PeminjamanController::class, 'destroy']);
 
     /*
     |--------------------------------------------------------------------------

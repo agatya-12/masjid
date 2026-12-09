@@ -9,6 +9,7 @@ use App\Services\FileStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class KeuanganController extends BaseApiController
@@ -66,6 +67,8 @@ class KeuanganController extends BaseApiController
      */
     public function index(Request $request): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('viewAny', TransaksiKeuangan::class);
+
         $query = TransaksiKeuangan::with(['kategori', 'creator:id,name', 'kegiatan:id,nama_kegiatan'])
             ->orderByDesc('tanggal')
             ->orderByDesc('id');
@@ -134,6 +137,8 @@ class KeuanganController extends BaseApiController
      */
     public function store(Request $request): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('create', TransaksiKeuangan::class);
+
         $validated = $request->validate([
             'kategori_id' => ['required', 'exists:kategori_keuangan,id'],
             'kegiatan_id' => ['nullable', 'exists:kegiatan,id'],
@@ -183,6 +188,8 @@ class KeuanganController extends BaseApiController
         if (! $transaksi) {
             return $this->errorResponse('Transaksi tidak ditemukan.', 404);
         }
+
+        Gate::forUser($request->user())->authorize('update', $transaksi);
 
         if ($transaksi->infaq) {
             return $this->errorResponse('Transaksi infaq online otomatis tidak dapat diubah manual.', 422);

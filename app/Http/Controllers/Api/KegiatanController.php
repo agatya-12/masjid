@@ -8,6 +8,7 @@ use App\Services\ActivityLogger;
 use App\Services\FileStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class KegiatanController extends BaseApiController
@@ -212,8 +213,10 @@ class KegiatanController extends BaseApiController
     /**
      * Admin melihat daftar peserta yang mendaftar pada suatu kegiatan.
      */
-    public function pendaftarIndex(int $id): JsonResponse
+    public function pendaftarIndex(Request $request, int $id): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('viewAny', PendaftaranKegiatan::class);
+
         $kegiatan = Kegiatan::find($id);
         if (! $kegiatan) {
             return $this->errorResponse('Kegiatan tidak ditemukan.', 404);
@@ -239,6 +242,8 @@ class KegiatanController extends BaseApiController
         if (! $pendaftaran) {
             return $this->errorResponse('Data pendaftaran tidak ditemukan.', 404);
         }
+
+        Gate::forUser($request->user())->authorize('delete', $pendaftaran);
 
         $pendaftaran->delete();
 

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -16,6 +17,8 @@ class PenggunaController extends BaseApiController
      */
     public function index(Request $request): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('viewAny', User::class);
+
         $query = User::query()->orderByDesc('created_at');
 
         if ($request->filled('role') && in_array($request->string('role')->toString(), ['admin', 'jamaah'], true)) {
@@ -53,6 +56,8 @@ class PenggunaController extends BaseApiController
      */
     public function store(Request $request): JsonResponse
     {
+        Gate::forUser($request->user())->authorize('create', User::class);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -85,6 +90,8 @@ class PenggunaController extends BaseApiController
         if (! $user) {
             return $this->errorResponse('Pengguna tidak ditemukan.', 404);
         }
+
+        Gate::forUser($request->user())->authorize('update', $user);
 
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
@@ -121,6 +128,8 @@ class PenggunaController extends BaseApiController
         if (! $user) {
             return $this->errorResponse('Pengguna tidak ditemukan.', 404);
         }
+
+        Gate::forUser($request->user())->authorize('delete', $user);
 
         $user->delete();
 

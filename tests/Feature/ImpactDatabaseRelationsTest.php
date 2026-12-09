@@ -15,11 +15,21 @@ use App\Models\Petugas;
 use App\Models\PublikasiLaporanKeuangan;
 use App\Models\TransaksiKeuangan;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class ImpactDatabaseRelationsTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed();
+    }
+
     public function test_user_and_all_relations(): void
     {
         $admin = User::where('role', 'admin')->first();
