@@ -68,7 +68,7 @@ class AuthController extends BaseApiController
 
         $throttleKey = 'login:' . Str::transliterate(Str::lower($validated['email']) . '|' . $request->ip());
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
             $seconds = RateLimiter::availableIn($throttleKey);
 
             return $this->errorResponse(
@@ -80,7 +80,7 @@ class AuthController extends BaseApiController
         $user = User::where('email', $validated['email'])->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
-            RateLimiter::hit($throttleKey, 60);
+            RateLimiter::hit($throttleKey, 120);
 
             return $this->errorResponse('Email atau password salah.', 401);
         }
