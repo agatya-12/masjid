@@ -355,7 +355,7 @@
 
 <!-- MODAL PROFIL ADMIN -->
 <div id="modal-admin-profile" class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center">
             <div>
                 <h3 class="text-lg font-extrabold text-[#0f0f3d]">Profil Pengurus</h3>
@@ -391,6 +391,7 @@
                 <button type="submit" class="px-5 py-2 rounded-xl bg-[#fec227] hover:bg-[#e6a600] text-[#0f0f3d] font-bold">Simpan Profil</button>
             </div>
         </form>
+        <div id="admin-passkey-manager" class="pt-4 border-t border-gray-100"></div>
     </div>
 </div>
 

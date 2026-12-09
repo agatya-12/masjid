@@ -25,6 +25,7 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/assets/passkey.js"></script>
 <script>
     const currentUser = getAuthUser();
     if (!currentUser || currentUser.role !== 'admin') {
@@ -2008,6 +2009,10 @@
             document.getElementById('prof-adm-telp').value = u.no_telepon || '';
             document.getElementById('prof-adm-alamat').value = u.alamat || '';
             document.getElementById('prof-adm-pass').value = '';
+            const pkAdminContainer = document.getElementById('admin-passkey-manager');
+            if (pkAdminContainer && window.ImpactPasskey) {
+                window.ImpactPasskey.mountManager(pkAdminContainer, apiFetch, showToast);
+            }
         } catch (err) {
             showToast(err.message, 'error');
         }

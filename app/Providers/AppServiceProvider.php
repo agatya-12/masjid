@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Models\Infaq;
+use App\Models\PasskeyCredential;
 use App\Models\Peminjaman;
 use App\Models\PendaftaranKegiatan;
 use App\Models\TransaksiKeuangan;
 use App\Models\User;
 use App\Policies\InfaqPolicy;
+use App\Policies\PasskeyCredentialPolicy;
 use App\Policies\PeminjamanPolicy;
 use App\Policies\PendaftaranKegiatanPolicy;
 use App\Policies\TransaksiKeuanganPolicy;
@@ -35,5 +37,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(TransaksiKeuangan::class, TransaksiKeuanganPolicy::class);
         Gate::policy(PendaftaranKegiatan::class, PendaftaranKegiatanPolicy::class);
+        Gate::policy(PasskeyCredential::class, PasskeyCredentialPolicy::class);
     }
 }

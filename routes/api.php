@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\KegiatanController;
 use App\Http\Controllers\Api\KeuanganController;
 use App\Http\Controllers\Api\LaporanKeuanganController;
 use App\Http\Controllers\Api\LogAktivitasController;
+use App\Http\Controllers\Api\PasskeyController;
 use App\Http\Controllers\Api\PeminjamanController;
 use App\Http\Controllers\Api\PenggunaController;
 use App\Http\Controllers\Api\PengumumanController;
@@ -22,6 +23,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/passkey/options', [PasskeyController::class, 'authenticationOptions'])->middleware('throttle:15,1');
+    Route::post('/passkey/login', [PasskeyController::class, 'login'])->middleware('throttle:15,1');
 });
 
 // Webhook callback dari Payment Gateway (AD 3)
@@ -54,6 +57,14 @@ Route::middleware('auth:sanctum')->group(function () {
     // Profil (AD 18)
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
+
+    // Passkey / WebAuthn Manajemen Perangkat (Semua Role)
+    Route::get('/passkeys', [PasskeyController::class, 'index']);
+    Route::post('/passkeys/register/options', [PasskeyController::class, 'registrationOptions'])->middleware('throttle:10,1');
+    Route::post('/passkeys/register', [PasskeyController::class, 'register'])->middleware('throttle:10,1');
+    Route::put('/passkeys/{id}', [PasskeyController::class, 'update']);
+    Route::patch('/passkeys/{id}', [PasskeyController::class, 'update']);
+    Route::delete('/passkeys/{id}', [PasskeyController::class, 'destroy']);
 
     // Infaq & Riwayat Infaq Jamaah (AD 3, AD 19)
     Route::post('/infaq', [InfaqController::class, 'store']);

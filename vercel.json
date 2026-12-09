@@ -34,6 +34,9 @@
         "SESSION_DRIVER": "cookie",
         "LOG_CHANNEL": "stderr",
         "DB_CONNECTION": "pgsql",
-        "DB_SSLMODE": "require"
+        "DB_SSLMODE": "require",
+        "WEBAUTHN_RP_ID": "impact-masjid.vercel.app",
+        "WEBAUTHN_RP_NAME": "IMPACT",
+        "WEBAUTHN_ORIGIN": "https://impact-masjid.vercel.app"
     }
 }

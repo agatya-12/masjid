@@ -24,6 +24,7 @@
 @endsection
 
 @push('scripts')
+<script src="/assets/passkey.js"></script>
 <script>
     function escapeHtml(str) {
         return String(str ?? '')
@@ -1444,6 +1445,10 @@
             if (av) av.textContent = (res.data.name || 'J').charAt(0).toUpperCase();
             const em = document.getElementById('prof-email-label');
             if (em) em.textContent = res.data.email || 'Kelola data akun jamaah Anda.';
+            const pkContainer = document.getElementById('jamaah-passkey-manager');
+            if (pkContainer && window.ImpactPasskey) {
+                window.ImpactPasskey.mountManager(pkContainer, apiFetch, showToast);
+            }
         } catch {}
     }
 

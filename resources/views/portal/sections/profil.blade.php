@@ -34,4 +34,5 @@
                     </div>
                 </form>
             </div>
+            <div id="jamaah-passkey-manager" class="glass rounded-3xl p-6 sm:p-8 max-w-xl mx-auto"></div>
         </section>

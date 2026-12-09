@@ -105,6 +105,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Users memiliki banyak PasskeyCredential.
+     */
+    public function passkeys(): HasMany
+    {
+        return $this->hasMany(PasskeyCredential::class, 'user_id');
+    }
+
+    /**
      * Users memiliki relasi sebagai petugas penyerahan peminjaman.
      */
     public function peminjamanDiserahkan(): HasMany
