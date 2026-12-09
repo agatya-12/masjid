@@ -342,8 +342,14 @@
 
     function showLockoutAlert(seconds) {
         const alertBox = document.getElementById('login-lockout-alert');
+        const btn = document.getElementById('login-submit-btn');
         if (!alertBox) return;
         if (lockoutTimer) clearInterval(lockoutTimer);
+
+        if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
 
         let remaining = parseInt(seconds, 10);
         const render = () => {
@@ -358,6 +364,10 @@
                 clearInterval(lockoutTimer);
                 lockoutTimer = null;
                 alertBox.classList.add('hidden');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
                 return;
             }
             render();
@@ -391,7 +401,7 @@
                 showLockoutAlert(match[1]);
             }
             showToast(err.message, 'error');
-            btn.disabled = false;
+            if (!lockoutTimer) btn.disabled = false;
             if (txt) txt.textContent = currentTab === 'admin' ? 'Masuk sebagai Pengurus' : 'Masuk';
             if (spin) spin.classList.add('hidden');
         }
