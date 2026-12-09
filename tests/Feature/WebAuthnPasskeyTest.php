@@ -328,6 +328,92 @@ class WebAuthnPasskeyTest extends TestCase
         ])->assertOk()->assertJsonPath('data.redirect_target', 'dashboard_admin');
     }
 
+    public function test_login_passkey_tanpa_email_dan_sign_count_nol_berhasil(): void
+    {
+        $authenticator = $this->registerPasskeyForUser($this->jamaah, 'Windows Hello');
+
+        // Login berulang dengan sign_count = 0 (perilaku standar platform authenticator)
+        for ($i = 0; $i < 2; $i++) {
+            $optRes = $this->postJson('/api/auth/passkey/options')->assertOk();
+            $assertion = $this->buildAssertionPayload(
+                $optRes->json('data.options.publicKey.challenge'),
+                'http://localhost',
+                'localhost',
+                $authenticator,
+                $this->jamaah->id,
+                0
+            );
+
+            $this->postJson('/api/auth/passkey/login', [
+                'challenge_token' => $optRes->json('data.challenge_token'),
+                'id' => $authenticator['credentialIdB64'],
+                'clientDataJSON' => $assertion['clientDataJSON'],
+                'authenticatorData' => $assertion['authenticatorData'],
+                'signature' => $assertion['signature'],
+                'userHandle' => $assertion['userHandle'],
+            ])->assertOk()->assertJsonPath('data.role', 'jamaah');
+        }
+    }
+
+    public function test_signature_counter_mundur_atau_origin_salah_ditolak(): void
+    {
+        $authenticator = $this->registerPasskeyForUser($this->jamaah);
+
+        // Login awal dengan counter = 5
+        $opt1 = $this->postJson('/api/auth/passkey/options', ['email' => $this->jamaah->email])->assertOk();
+        $assert1 = $this->buildAssertionPayload(
+            $opt1->json('data.options.publicKey.challenge'),
+            'http://localhost',
+            'localhost',
+            $authenticator,
+            $this->jamaah->id,
+            5
+        );
+        $this->postJson('/api/auth/passkey/login', [
+            'challenge_token' => $opt1->json('data.challenge_token'),
+            'id' => $authenticator['credentialIdB64'],
+            'clientDataJSON' => $assert1['clientDataJSON'],
+            'authenticatorData' => $assert1['authenticatorData'],
+            'signature' => $assert1['signature'],
+        ])->assertOk();
+
+        // Counter lebih kecil (3 <= 5) -> indikasi kloning authenticator harus ditolak (401)
+        $opt2 = $this->postJson('/api/auth/passkey/options', ['email' => $this->jamaah->email])->assertOk();
+        $assert2 = $this->buildAssertionPayload(
+            $opt2->json('data.options.publicKey.challenge'),
+            'http://localhost',
+            'localhost',
+            $authenticator,
+            $this->jamaah->id,
+            3
+        );
+        $this->postJson('/api/auth/passkey/login', [
+            'challenge_token' => $opt2->json('data.challenge_token'),
+            'id' => $authenticator['credentialIdB64'],
+            'clientDataJSON' => $assert2['clientDataJSON'],
+            'authenticatorData' => $assert2['authenticatorData'],
+            'signature' => $assert2['signature'],
+        ])->assertStatus(401);
+
+        // Origin salah harus ditolak (422)
+        $opt3 = $this->postJson('/api/auth/passkey/options', ['email' => $this->jamaah->email])->assertOk();
+        $assert3 = $this->buildAssertionPayload(
+            $opt3->json('data.options.publicKey.challenge'),
+            'https://evil.example.com',
+            'localhost',
+            $authenticator,
+            $this->jamaah->id,
+            6
+        );
+        $this->postJson('/api/auth/passkey/login', [
+            'challenge_token' => $opt3->json('data.challenge_token'),
+            'id' => $authenticator['credentialIdB64'],
+            'clientDataJSON' => $assert3['clientDataJSON'],
+            'authenticatorData' => $assert3['authenticatorData'],
+            'signature' => $assert3['signature'],
+        ])->assertStatus(422);
+    }
+
     // ==================== VIRTUAL WEBAUTHN AUTHENTICATOR HELPERS ====================
 
     private function registerPasskeyForUser(User $user, string $deviceName = 'Test Device'): array

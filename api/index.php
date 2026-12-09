@@ -97,18 +97,21 @@ $app = require_once __DIR__ . '/../bootstrap/app.php';
 if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
     $app->useStoragePath('/tmp/storage');
 
-    // Auto-run pending migrations & initial seed once per cold start when using Postgres
+    // Jalankan migrasi saat cold start HANYA jika diaktifkan eksplisit via VERCEL_AUTO_MIGRATE=true.
+    // Pada produksi standar, jalankan `php artisan migrate --force` pada tahap deployment agar cold start tetap cepat dan bebas konflik.
     $dbConn = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? '';
-    $migratedFlag = '/tmp/.migrated_v3';
-    if ($dbConn === 'pgsql' && !file_exists($migratedFlag)) {
+    $autoMigrate = filter_var(
+        $_ENV['VERCEL_AUTO_MIGRATE'] ?? $_SERVER['VERCEL_AUTO_MIGRATE'] ?? getenv('VERCEL_AUTO_MIGRATE'),
+        FILTER_VALIDATE_BOOLEAN
+    );
+    $migratedFlag = '/tmp/.migrated_v4';
+    if ($autoMigrate && $dbConn === 'pgsql' && !file_exists($migratedFlag)) {
         try {
             $app->make(ConsoleKernel::class)->bootstrap();
             $db = \Illuminate\Support\Facades\DB::connection('pgsql');
-            // Prevent concurrent cold starts from racing on migrations
             $db->statement('SELECT pg_advisory_lock(987654321)');
             try {
                 $needsSeed = !Schema::hasTable('users');
-                // Selalu jalankan migrate untuk pending migrations (termasuk migration baru)
                 Artisan::call('migrate', ['--force' => true]);
                 if ($needsSeed) {
                     Artisan::call('db:seed', ['--force' => true]);

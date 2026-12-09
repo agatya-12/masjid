@@ -424,6 +424,10 @@
     }).catch(() => {});
 
     document.getElementById('passkey-login-btn').addEventListener('click', async () => {
+        if (!window.ImpactPasskey) {
+            showToast('Modul Passkey belum siap. Muat ulang halaman.', 'error');
+            return;
+        }
         const btn = document.getElementById('passkey-login-btn');
         const txt = document.getElementById('passkey-btn-text');
         const email = document.getElementById('login-email').value.trim();
