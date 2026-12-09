@@ -51,6 +51,17 @@ class WebAuthnPasskeyTest extends TestCase
         ]);
     }
 
+    public function test_halaman_login_menampilkan_tombol_passkey_dan_aset_tersedia(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('id="passkey-login-btn"', false)
+            ->assertSee('Login dengan Passkey')
+            ->assertSee('/assets/passkey.js', false);
+
+        $this->assertFileExists(public_path('assets/passkey.js'));
+    }
+
     public function test_registrasi_passkey_berhasil_untuk_jamaah_dan_admin(): void
     {
         foreach ([$this->jamaah, $this->admin] as $user) {
