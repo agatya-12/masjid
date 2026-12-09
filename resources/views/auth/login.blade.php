@@ -136,6 +136,7 @@
                         </label>
                         <span class="font-semibold text-masjid-navy">Lupa password?</span>
                     </div>
+                    <div id="login-lockout-alert" class="hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700" role="alert"></div>
                     <button type="submit" id="login-submit-btn"
                         class="btn-press w-full py-3.5 rounded-xl bg-[#d82e46] hover:bg-[#c42840] text-white font-bold text-base transition duration-200 flex items-center justify-center gap-2 shadow-sm">
                         <span id="login-btn-text">Masuk</span>
@@ -337,6 +338,32 @@
         replaySwapAnimation(show ? regBox : loginBox);
     }
 
+    let lockoutTimer = null;
+
+    function showLockoutAlert(seconds) {
+        const alertBox = document.getElementById('login-lockout-alert');
+        if (!alertBox) return;
+        if (lockoutTimer) clearInterval(lockoutTimer);
+
+        let remaining = parseInt(seconds, 10);
+        const render = () => {
+            alertBox.textContent = `Terlalu banyak percobaan login. Silakan coba kembali dalam ${remaining} detik.`;
+            alertBox.classList.remove('hidden');
+        };
+
+        render();
+        lockoutTimer = setInterval(() => {
+            remaining -= 1;
+            if (remaining <= 0) {
+                clearInterval(lockoutTimer);
+                lockoutTimer = null;
+                alertBox.classList.add('hidden');
+                return;
+            }
+            render();
+        }, 1000);
+    }
+
     document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('login-submit-btn');
@@ -359,6 +386,10 @@
                 window.location.href = res.data.role === 'admin' ? '/admin' : '/portal';
             }, 450);
         } catch (err) {
+            const match = err.message && err.message.match(/dalam (\d+) detik/);
+            if (match) {
+                showLockoutAlert(match[1]);
+            }
             showToast(err.message, 'error');
             btn.disabled = false;
             if (txt) txt.textContent = currentTab === 'admin' ? 'Masuk sebagai Pengurus' : 'Masuk';
@@ -441,6 +472,10 @@
                 window.location.href = data.role === 'admin' ? '/admin' : '/portal';
             }, 450);
         } catch (err) {
+            const match = err.message && err.message.match(/dalam (\d+) detik/);
+            if (match) {
+                showLockoutAlert(match[1]);
+            }
             showToast(err.message, 'error');
             btn.disabled = false;
             txt.textContent = 'Login dengan Passkey';
