@@ -69,36 +69,44 @@ class KeuanganController extends BaseApiController
     {
         Gate::forUser($request->user())->authorize('viewAny', TransaksiKeuangan::class);
 
+        $validated = $request->validate([
+            'jenis' => ['nullable', Rule::in(['pemasukan', 'pengeluaran'])],
+            'kategori_id' => ['nullable', 'integer', 'min:1'],
+            'dari_tanggal' => ['nullable', 'date'],
+            'sampai_tanggal' => ['nullable', 'date'],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
         $query = TransaksiKeuangan::with(['kategori', 'creator:id,name', 'kegiatan:id,nama_kegiatan'])
             ->orderByDesc('tanggal')
             ->orderByDesc('id');
 
-        if ($request->filled('jenis')) {
-            $jenis = $request->string('jenis')->toString();
+        if (! empty($validated['jenis'])) {
+            $jenis = $validated['jenis'];
             $query->whereHas('kategori', fn ($q) => $q->where('jenis', $jenis));
         }
 
-        if ($request->filled('kategori_id')) {
-            $query->where('kategori_id', $request->integer('kategori_id'));
+        if (! empty($validated['kategori_id'])) {
+            $query->where('kategori_id', (int) $validated['kategori_id']);
         }
 
-        if ($request->filled('search')) {
-            $search = $request->string('search')->toString();
+        if (! empty($validated['search'])) {
+            $search = $this->escapeLike($validated['search']);
             $query->where(function ($q) use ($search) {
                 $q->where('keterangan', 'like', "%{$search}%")
                     ->orWhereHas('kategori', fn ($kq) => $kq->where('nama_kategori', 'like', "%{$search}%"));
             });
         }
 
-        if ($request->filled('dari_tanggal')) {
-            $query->whereDate('tanggal', '>=', $request->string('dari_tanggal')->toString());
+        if (! empty($validated['dari_tanggal'])) {
+            $query->whereDate('tanggal', '>=', $validated['dari_tanggal']);
         }
 
-        if ($request->filled('sampai_tanggal')) {
-            $query->whereDate('tanggal', '<=', $request->string('sampai_tanggal')->toString());
+        if (! empty($validated['sampai_tanggal'])) {
+            $query->whereDate('tanggal', '<=', $validated['sampai_tanggal']);
         }
 
-        $transaksi = $query->paginate($request->integer('per_page', 15));
+        $transaksi = $query->paginate($this->boundedPerPage($request));
 
         $bulanCount = max(1, min(12, $request->integer('bulan', 6)));
         $tren = [];

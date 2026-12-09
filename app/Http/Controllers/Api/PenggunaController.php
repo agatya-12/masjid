@@ -26,7 +26,7 @@ class PenggunaController extends BaseApiController
         }
 
         if ($request->filled('search')) {
-            $search = $request->string('search')->toString();
+            $search = $this->escapeLike($request->string('search')->toString());
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");
@@ -47,7 +47,7 @@ class PenggunaController extends BaseApiController
                 'total_jamaah' => $totalJamaah,
                 'pengguna_baru_bulan_ini' => $baruBulanIni,
             ],
-            'pengguna' => $query->paginate($request->integer('per_page', 15)),
+            'pengguna' => $query->paginate($this->boundedPerPage($request)),
         ], 'Daftar pengguna berhasil diambil.');
     }
 

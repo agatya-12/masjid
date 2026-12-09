@@ -21,7 +21,7 @@ class KegiatanController extends BaseApiController
         $kegiatan = Kegiatan::where('status', 'publikasi')
             ->withCount(['pendaftaran' => fn ($q) => $q->where('status', 'terdaftar')])
             ->orderBy('tanggal_mulai')
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->boundedPerPage($request));
 
         return $this->successResponse($kegiatan, 'Daftar kegiatan berhasil diambil.');
     }
@@ -56,14 +56,14 @@ class KegiatanController extends BaseApiController
         }
 
         if ($request->filled('search')) {
-            $search = $request->string('search')->toString();
+            $search = $this->escapeLike($request->string('search')->toString());
             $query->where(function ($q) use ($search) {
                 $q->where('nama_kegiatan', 'like', "%{$search}%")
                     ->orWhere('lokasi', 'like', "%{$search}%");
             });
         }
 
-        $kegiatan = $query->paginate($request->integer('per_page', 15));
+        $kegiatan = $query->paginate($this->boundedPerPage($request));
 
         return $this->successResponse($kegiatan, 'Daftar seluruh kegiatan berhasil diambil.');
     }

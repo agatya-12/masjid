@@ -21,7 +21,7 @@ class InventarisController extends BaseApiController
         }
 
         if ($request->filled('search')) {
-            $search = $request->string('search')->toString();
+            $search = $this->escapeLike($request->string('search')->toString());
             $query->where(function ($q) use ($search) {
                 $q->where('nama_barang', 'like', "%{$search}%")
                     ->orWhere('deskripsi', 'like', "%{$search}%");
@@ -53,7 +53,7 @@ class InventarisController extends BaseApiController
                 'perlu_perbaikan' => $perluPerbaikan,
                 'sedang_dipinjam' => $sedangDipinjam,
             ],
-            'data' => $query->paginate($request->integer('per_page', 15)),
+            'data' => $query->paginate($this->boundedPerPage($request)),
         ], 'Daftar inventaris berhasil diambil.');
     }
 

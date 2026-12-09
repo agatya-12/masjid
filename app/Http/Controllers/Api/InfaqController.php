@@ -285,7 +285,7 @@ class InfaqController extends BaseApiController
     {
         $infaqList = Infaq::where('user_id', $request->user()->id)
             ->orderByDesc('tanggal_infaq')
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->boundedPerPage($request));
 
         return $this->successResponse($infaqList, 'Daftar riwayat infaq berhasil diambil.');
     }
@@ -343,7 +343,7 @@ class InfaqController extends BaseApiController
         }
 
         if ($request->filled('search')) {
-            $search = $request->string('search')->toString();
+            $search = $this->escapeLike($request->string('search')->toString());
             $query->where(function ($q) use ($search) {
                 $q->where('kode_pembayaran', 'like', "%{$search}%")
                     ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
@@ -391,7 +391,7 @@ class InfaqController extends BaseApiController
                 'kedaluwarsa' => $persen($kedaluwarsaCount),
             ],
             'tren_7_hari' => $trenHari,
-            'infaq' => $query->paginate($request->integer('per_page', 15)),
+            'infaq' => $query->paginate($this->boundedPerPage($request)),
         ], 'Data monitoring infaq admin berhasil diambil.');
     }
 }

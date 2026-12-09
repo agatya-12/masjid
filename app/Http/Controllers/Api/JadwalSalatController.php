@@ -29,7 +29,12 @@ class JadwalSalatController extends BaseApiController
             return $this->errorResponse('Konfigurasi lokasi masjid belum diatur.', 404);
         }
 
-        $tanggal = $request->string('tanggal')->toString() ?: now($pengaturan->zona_waktu ?? 'Asia/Jakarta')->toDateString();
+        if ($request->filled('tanggal')) {
+            $request->validate(['tanggal' => ['date_format:Y-m-d']]);
+            $tanggal = $request->string('tanggal')->toString();
+        } else {
+            $tanggal = now($pengaturan->zona_waktu ?? 'Asia/Jakarta')->toDateString();
+        }
         $apiDate = date('d-m-Y', strtotime($tanggal));
 
         $waktuSalat = null;
@@ -193,22 +198,28 @@ class JadwalSalatController extends BaseApiController
 
     public function jadwalIndex(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'tanggal' => ['nullable', 'date'],
+            'dari_tanggal' => ['nullable', 'date'],
+            'sampai_tanggal' => ['nullable', 'date'],
+        ]);
+
         $query = JadwalPetugas::with('petugas')->orderBy('tanggal');
 
-        if ($request->filled('tanggal')) {
-            $query->whereDate('tanggal', $request->string('tanggal')->toString());
+        if (! empty($validated['tanggal'])) {
+            $query->whereDate('tanggal', $validated['tanggal']);
         }
 
-        if ($request->filled('dari_tanggal')) {
-            $query->whereDate('tanggal', '>=', $request->string('dari_tanggal')->toString());
+        if (! empty($validated['dari_tanggal'])) {
+            $query->whereDate('tanggal', '>=', $validated['dari_tanggal']);
         }
 
-        if ($request->filled('sampai_tanggal')) {
-            $query->whereDate('tanggal', '<=', $request->string('sampai_tanggal')->toString());
+        if (! empty($validated['sampai_tanggal'])) {
+            $query->whereDate('tanggal', '<=', $validated['sampai_tanggal']);
         }
 
         return $this->successResponse(
-            $query->paginate($request->integer('per_page', 50)),
+            $query->paginate($this->boundedPerPage($request, 50)),
             'Daftar jadwal petugas berhasil diambil.'
         );
     }

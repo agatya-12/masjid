@@ -18,7 +18,7 @@ class PengumumanController extends BaseApiController
     {
         $pengumuman = Pengumuman::where('status', 'publikasi')
             ->orderByDesc('tanggal_publikasi')
-            ->paginate($request->integer('per_page', 15));
+            ->paginate($this->boundedPerPage($request));
 
         return $this->successResponse($pengumuman, 'Daftar pengumuman berhasil diambil.');
     }
@@ -49,7 +49,7 @@ class PengumumanController extends BaseApiController
         }
 
         if ($request->filled('search')) {
-            $search = $request->string('search')->toString();
+            $search = $this->escapeLike($request->string('search')->toString());
             $query->where(function ($q) use ($search) {
                 $q->where('judul', 'like', "%{$search}%")
                     ->orWhere('isi', 'like', "%{$search}%");
@@ -57,7 +57,7 @@ class PengumumanController extends BaseApiController
         }
 
         return $this->successResponse(
-            $query->paginate($request->integer('per_page', 15)),
+            $query->paginate($this->boundedPerPage($request)),
             'Daftar seluruh pengumuman berhasil diambil.'
         );
     }
