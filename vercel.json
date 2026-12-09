@@ -30,7 +30,7 @@
         "APP_PACKAGES_CACHE": "/tmp/packages.php",
         "APP_SERVICES_CACHE": "/tmp/services.php",
         "VIEW_COMPILED_PATH": "/tmp/views",
-        "CACHE_STORE": "array",
+        "CACHE_STORE": "database",
         "SESSION_DRIVER": "cookie",
         "SESSION_LIFETIME": "3",
         "SESSION_EXPIRE_ON_CLOSE": "false",
