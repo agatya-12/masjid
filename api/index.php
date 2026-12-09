@@ -97,28 +97,50 @@ $app = require_once __DIR__ . '/../bootstrap/app.php';
 if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
     $app->useStoragePath('/tmp/storage');
 
-    // Jalankan migrasi saat cold start HANYA jika diaktifkan eksplisit via VERCEL_AUTO_MIGRATE=true.
-    // Pada produksi standar, jalankan `php artisan migrate --force` pada tahap deployment agar cold start tetap cepat dan bebas konflik.
+    // Jalankan migrasi otomatis pada cold start jika VERCEL_AUTO_MIGRATE=true ATAU tabel inti/Passkey belum ada.
+    // Setelah tabel tersedia, cold start berikutnya tidak mengulang migrasi sehingga performa tetap cepat.
     $dbConn = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? '';
     $autoMigrate = filter_var(
         $_ENV['VERCEL_AUTO_MIGRATE'] ?? $_SERVER['VERCEL_AUTO_MIGRATE'] ?? getenv('VERCEL_AUTO_MIGRATE'),
         FILTER_VALIDATE_BOOLEAN
     );
     $migratedFlag = '/tmp/.migrated_v4';
-    if ($autoMigrate && $dbConn === 'pgsql' && !file_exists($migratedFlag)) {
+    if ($dbConn === 'pgsql' && !file_exists($migratedFlag)) {
         try {
             $app->make(ConsoleKernel::class)->bootstrap();
-            $db = \Illuminate\Support\Facades\DB::connection('pgsql');
-            $db->statement('SELECT pg_advisory_lock(987654321)');
-            try {
-                $needsSeed = !Schema::hasTable('users');
-                Artisan::call('migrate', ['--force' => true]);
-                if ($needsSeed) {
-                    Artisan::call('db:seed', ['--force' => true]);
+            $schema = Schema::connection('pgsql');
+            $needsBootstrapTables = !$schema->hasTable('users')
+                || !$schema->hasTable('webauthn_challenges')
+                || !$schema->hasTable('passkey_credentials');
+
+            $migrationSucceeded = true;
+            if ($autoMigrate || $needsBootstrapTables) {
+                $db = \Illuminate\Support\Facades\DB::connection('pgsql');
+                $db->statement('SELECT pg_advisory_lock(987654321)');
+                try {
+                    $needsSeedLocked = !$schema->hasTable('users');
+                    $migrateExit = Artisan::call('migrate', ['--database' => 'pgsql', '--force' => true]);
+                    if ($migrateExit !== 0) {
+                        $migrationSucceeded = false;
+                        error_log('AUTO_MIGRATE_ERR: Artisan migrate exited with code ' . $migrateExit);
+                    } elseif ($needsSeedLocked) {
+                        $seedExit = Artisan::call('db:seed', ['--database' => 'pgsql', '--force' => true]);
+                        if ($seedExit !== 0) {
+                            $migrationSucceeded = false;
+                            error_log('AUTO_MIGRATE_ERR: Artisan db:seed exited with code ' . $seedExit);
+                        }
+                    }
+                } finally {
+                    try {
+                        $db->statement('SELECT pg_advisory_unlock(987654321)');
+                    } catch (\Throwable) {
+                        // Session PostgreSQL otomatis melepas advisory lock jika koneksi terputus
+                    }
                 }
+            }
+
+            if ($migrationSucceeded) {
                 @touch($migratedFlag);
-            } finally {
-                $db->statement('SELECT pg_advisory_unlock(987654321)');
             }
         } catch (\Throwable $e) {
             error_log('AUTO_MIGRATE_ERR: ' . $e->getMessage());
